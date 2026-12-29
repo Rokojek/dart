@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Licznik darta</title>
+<meta name="claude:search" content="Licznik punktów do darta dla 1 do 8 graczy oraz turnieje do 32 osób: losowanie par, grupy z tabelą i fazą pucharową, sama drabinka albo liga każdy z każdym. Stukasz w rysunek tarczy tam, gdzie wbiła się lotka, a strona odejmuje punkty od 301, 501 lub 701, pilnuje fury, podpowiada zakończenia, liczy legi, średnie i skuteczność podwójnych, gra dźwięki. Żółte tło, czarna tarcza. Darts scorer, scoreboard, X01 counter, tournament bracket.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="theme-color" content="#f7c42e">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7c42e;--ink:#17130c;--pale:#fff3cd;--red:#c9202c;--green:#0b7a4b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Barlow,system-ui,sans-serif;color-scheme:light;overflow-x:clip}
+[hidden]{display:none!important}
+h1,h2,b.n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1;margin:0}
+button,input{font:700 16px/1.2 Barlow,system-ui,sans-serif;color:inherit;border:0;border-radius:10px;min-height:46px;padding:8px 14px}
+button{background:var(--pale);cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.main{background:var(--ink);color:var(--bg)}
+
+#setup{max-width:520px;margin:auto;padding:28px 16px 40px;display:grid;gap:22px}
+#setup h1{font-size:48px}
+#setup h2{font-size:22px;margin-bottom:8px}
+.row{display:flex;gap:8px;margin-bottom:8px}
+.row input,.opts button{flex:1}
+.row input{background:var(--pale)}
+.opts{display:flex;gap:8px}
+.opts [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#start{min-height:60px;font-size:20px}
+
+#game{min-height:100%;max-width:1100px;margin:auto;padding:12px 16px 16px;display:grid;gap:10px;align-content:start}
+#players{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.p{background:var(--pale);border-radius:12px;padding:8px 12px}
+.p.on{background:var(--ink);color:var(--bg)}
+.p .t{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.p .t span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p b.n{display:block;font-size:52px}
+.many .p b.n{font-size:34px}
+.p small{font-size:13px;display:block}
+#msg{text-align:center;font-weight:700;min-height:24px}
+#darts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+#darts div{border:2px solid var(--ink);border-radius:10px;padding:5px 2px;font:800 24px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;min-height:42px}
+#darts div:last-child{background:var(--ink);color:var(--bg)}
+#board{display:block;width:100%;max-width:min(560px,68vh);margin:auto;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+#board [data-n]{cursor:pointer}
+#board [data-n]:hover{filter:brightness(1.25)}
+#board [data-n]:focus-visible{outline:none;stroke:#fff;stroke-width:4}
+#board text{fill:#fff3cd;font:800 24px "Barlow Condensed","Arial Narrow",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.acts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#win{background:var(--red);color:#fff;border-radius:12px;padding:20px;text-align:center}
+#win h2{font-size:40px;overflow-wrap:anywhere}
+#win table{color:var(--ink);margin-top:14px}
+#bull{background:var(--pale);border-radius:12px;padding:20px}
+#bull h2,#tstats h2{font-size:28px}
+#bull p{margin:8px 0 12px}
+#bn{display:grid;gap:8px}
+#bn button{background:var(--ink);color:var(--bg);min-height:56px;font-size:18px;overflow-wrap:anywhere}
+#tstats{display:grid;gap:10px}
+.st td:first-child,.st th:first-child{text-align:left;overflow-wrap:anywhere}
+.st th:nth-child(2),.st td:nth-child(2){text-align:center}
+.st small{display:block}
+#win button{color:var(--ink);margin-top:14px}
+#note{margin:0;font-weight:700}
+#tour{padding:28px 16px 40px;max-width:1240px;margin:auto;display:grid;gap:18px}
+#tour h1{font-size:44px}
+#champ{background:var(--red);color:#fff;border-radius:12px;padding:20px;font-size:40px;text-align:center;overflow-wrap:anywhere}
+#champ small{display:block;font-size:20px;margin-top:6px}
+#next{min-height:60px;font-size:20px;overflow-wrap:anywhere}
+#rounds{display:grid;gap:18px}
+#rounds h2{font-size:22px;margin-bottom:8px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+#rounds.cup{display:flex;gap:16px;overflow-x:auto;padding:4px 4px 12px}
+.cup section{flex:1 0 200px;display:flex;flex-direction:column}
+.cup .list+h2{margin-top:16px}
+.cup .list{flex:1;display:flex;flex-direction:column;justify-content:space-around}
+#table{display:grid;gap:24px}
+#table section{display:grid;gap:10px;align-content:start}
+#table h2,#ko{font-size:28px}
+#table p,#tour .tip{margin:0;font-size:14px}
+.up td{background:#ffd95e;font-weight:700}
+#left{display:block;width:100%;background:var(--pale);margin-top:4px}
+#da label{display:block;margin-top:14px;font-size:14px}
+.m{display:block;width:100%;text-align:left;padding:8px 12px}
+.m:disabled{opacity:1}
+.m span{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-weight:500}
+.m i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m .w{font-weight:700}
+.m .w b{color:var(--red)}
+.m .x{opacity:.65}
+.m.go{background:var(--ink);color:var(--bg)}
+table{border-collapse:collapse;width:100%;background:var(--pale);border-radius:12px;overflow:hidden}
+th,td{padding:9px 6px;text-align:center}
+th{background:var(--ink);color:var(--bg)}
+th:nth-child(2),td:nth-child(2){text-align:left;overflow-wrap:anywhere}
+tr+tr td{border-top:1px solid #17130c33}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(420px,calc(100% - 32px))}
+dialog::backdrop{background:#17130cb0}
+dialog h2{font-size:30px;margin-bottom:14px;overflow-wrap:anywhere}
+dialog button{display:block;width:100%;margin-top:8px;overflow-wrap:anywhere}
+@media(min-width:800px){
+ #table.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #game{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px 28px;padding-top:28px;grid-template-rows:auto auto auto auto 1fr}
+ #game>*{grid-column:1}
+ #board{grid-column:2;grid-row:1/6;max-width:min(620px,92vh);align-self:start}
+ .p b.n{font-size:76px}
+}
+</style>
+</head>
+<body>
+<main id="setup">
+  <h1>Licznik darta</h1>
+  <section><h2>Tryb</h2><div class="opts" data-k="mode"></div></section>
+  <section id="kinds"><h2>Format turnieju</h2><div class="opts" data-k="kind"></div></section>
+  <section id="grp"><h2>Liczba grup</h2><div class="opts" data-k="groups"></div><h2 style="margin-top:22px">Ile osób wychodzi z grupy</h2><div class="opts" data-k="adv"></div></section>
+  <section id="thirdBox"><h2>Mecz o 3. miejsce</h2><div class="opts" data-k="third"></div></section>
+  <section><h2>Gracze</h2><div id="names"></div><button id="add">Dodaj gracza</button></section>
+  <section><h2>Punkty na start</h2><div class="opts" data-k="from"></div></section>
+  <section><h2>Zakończenie</h2><div class="opts" data-k="dbl"></div></section>
+  <section><h2>Wygrane legi do zwycięstwa</h2><div class="opts" data-k="legs"></div></section>
+  <p id="note" role="status"></p>
+  <button id="start" class="main">Zacznij mecz</button>
+  <button id="backT" hidden>Wróć do turnieju</button>
+  <button id="back" hidden>Wróć do trwającego meczu</button>
+</main>
+<main id="tour" hidden>
+  <h1>Turniej</h1>
+  <div id="champ" role="status" hidden></div>
+  <button id="next" class="main"></button>
+  <section id="tstats" hidden></section>
+  <div id="table"></div>
+  <div id="rounds"></div>
+  <div class="opts" style="order:2"><button id="redraw">Losuj od nowa</button><button id="tmenu">Ustawienia i nowa gra</button></div>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><div id="da"></div><button id="dx">Zamknij</button></dialog>
+<main id="game" hidden>
+  <div id="players"></div>
+  <div id="msg" role="status"></div>
+  <div id="darts"></div>
+  <div id="win" hidden><h2 id="who"></h2><div id="mstats"></div><button id="again">Rewanż</button></div>
+  <div id="bull" hidden><h2>Rzut na bulla</h2><p>Każdy rzuca jedną lotką. Kto był bliżej środka, ten zaczyna:</p><div id="bn"></div></div>
+  <svg id="board" viewBox="-250 -250 500 500" role="group" aria-label="Tarcza, stuknij pole trafione lotką"></svg>
+  <div class="acts"><button id="undo">Cofnij</button><button id="miss" class="main">Pudło</button><button id="menu">Nowa gra</button><button id="snd"></button></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i), KEY='licznik-darta';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const OPTS={mode:[['match','Jeden mecz'],['tour','Turniej']],kind:[['grp','Grupy i puchar'],['cup','Puchar'],['all','Każdy z każdym']],groups:[[2,'2'],[4,'4']],adv:[[1,'1'],[2,'2']],third:[[true,'Tak'],[false,'Nie']],from:[[301,'301'],[501,'501'],[701,'701']],dbl:[[true,'Podwójną'],[false,'Dowolnym polem']],legs:[[1,'1'],[2,'2'],[3,'3'],[5,'5']]};
+// cfg: ustawienia nowej gry, game: trwający mecz (ustawienia + lista rzutów [pole, mnożnik, x, y])
+let S={cfg:{names:['Gracz 1','Gracz 2'],from:501,dbl:true,legs:1,mode:'match',kind:'grp',groups:2,adv:2,third:true},game:null,t:null,mid:null,view:'setup'};
+
+const label=([n,m])=>!n?'0':n===25?(m===2?'Bull':'25'):['','','D','T'][m]+n;
+const pts=d=>d[0]*d[1];
+
+// Cały stan meczu wynika z listy rzutów, więc cofanie to usunięcie ostatniego.
+function replay(g){
+  const ps=g.names.map(name=>({name,left:g.from,legs:0,bal:0,sum:0,cnt:0,att:0,hit:0,big:0,out:0,last:null}));
+  const st={ps,cur:0,visit:[],prev:[],msg:'',win:null,ev:''};
+  let first=g.first||0, begin=g.from;
+  st.cur=first;
+  for(const d of g.darts){
+    const p=ps[st.cur];st.ev='';
+    // Próba podwójnej: lotka rzucona przy 2 do 40 (parzyste), a przy 50 tylko trafienie w 25 lub Bull.
+    const tryD=g.dbl&&((p.left<=40&&p.left%2===0)||(p.left===50&&d[0]===25));if(tryD)p.att++;
+    if(!st.visit.length){begin=p.left;st.msg=''}
+    st.visit.push(d); p.left-=pts(d);
+    const bust=p.left<0||(g.dbl&&(p.left===1||(p.left===0&&d[1]!==2)));
+    const out=!bust&&p.left===0;
+    if(!bust&&!out&&st.visit.length<3)continue;
+    if(bust)p.left=begin;
+    if(out){p.out=Math.max(p.out,begin);if(tryD)p.hit++}
+    if(begin-p.left===180)p.big++;
+    st.ev=bust?'bust':out?'leg':begin-p.left===180?'180':'';
+    p.last=begin-p.left; p.sum+=p.last; p.cnt+=bust?3:st.visit.length;
+    st.msg=bust?`${p.name}: fura, wynik wraca do ${begin}`:`${p.name}: ${p.last} pkt`;
+    st.prev=st.visit; st.visit=[];
+    if(out){
+      p.legs++;
+      for(const q of ps)if(q!==p){p.bal+=q.left;q.bal-=q.left}
+      if(p.legs>=g.legs){st.win=p;st.ev='win';return st}
+      st.msg=`Leg dla: ${p.name}`;
+      ps.forEach(q=>q.left=g.from);
+      first=(first+1)%ps.length; st.cur=first;
+    }else st.cur=(st.cur+1)%ps.length;
+  }
+  return st;
+}
+
+// Podpowiedź zakończenia: najmniej lotek, potem najwygodniejsze pola.
+const ALL=[];
+for(const m of [3,1,2])for(let n=20;n;n--)ALL.push([n,m,m===3?3+(20-n)*.3:m===1?(20-n)*.05:6]);
+ALL.push([25,1,2],[25,2,7]);
+const PREF=[20,16,8,18,12,10,4,14,6,2,19,17,15,13,11,9,7,5,3,1];
+function finish(s,dbl){
+  if(!dbl){const a=ALL.filter(d=>pts(d)===s).sort((a,b)=>a[2]-b[2])[0];return a&&{c:a[2],p:[a]}}
+  if(s===50)return{c:9,p:[[25,2]]};
+  if(s%2||s<2||s>40)return;
+  return{c:PREF.indexOf(s/2)*.4,p:[[s/2,2]]};
+}
+function solve(s,k,dbl){
+  if(k===1)return finish(s,dbl);
+  let best;
+  for(const d of ALL){
+    if(pts(d)>=s)continue;
+    const r=solve(s-pts(d),k-1,dbl);
+    if(r&&(!best||r.c+d[2]<best.c-1e-9))best={c:r.c+d[2],p:[d,...r.p]};
+  }
+  return best;
+}
+const memo={};
+function checkout(s,k,dbl){
+  if(s>k*60)return null;
+  const key=[s,k,dbl];
+  if(key in memo)return memo[key];
+  let r;for(let i=1;i<=k&&!r;i++)r=solve(s,i,dbl);
+  return memo[key]=r?r.p.map(label).join('  '):null;
+}
+
+// Tarcza: pierścienie podwójne i potrójne są grubsze niż w realu, żeby dało się trafić palcem.
+{
+  const xy=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)].map(v=>v.toFixed(2)).join(' ');
+  const seg=(r1,r2,a,b)=>`M${xy(r1,a)}L${xy(r2,a)}A${r2} ${r2} 0 0 1 ${xy(r2,b)}L${xy(r1,b)}A${r1} ${r1} 0 0 0 ${xy(r1,a)}Z`;
+  const hit=(n,m)=>`data-n="${n}" data-m="${m}" tabindex="0" role="button" aria-label="${n===25?(m===2?'Środek, 50':'25'):['','','Podwójna ','Potrójna '][m]+n}" stroke="#b9ad8e" stroke-width="1.5"`;
+  let h='<circle r="249" fill="#17130c"/>';
+  ORDER.forEach((n,i)=>{
+    const a=(i-.5)*Math.PI/10,b=a+Math.PI/10,e=i%2,s=e?'#f3e3b8':'#2a251c',c=e?'var(--green)':'var(--red)';
+    for(const [r1,r2,m,f] of [[46,108,1,s],[108,142,3,c],[142,182,1,s],[182,218,2,c]])h+=`<path d="${seg(r1,r2,a,b)}" fill="${f}" ${hit(n,m)}/>`;
+    const [x,y]=xy(233,i*Math.PI/10).split(' ');h+=`<text x="${x}" y="${y}">${n}</text>`;
+  });
+  h+=`<circle r="46" fill="var(--green)" ${hit(25,1)}/><circle r="23" fill="var(--red)" ${hit(25,2)}/><g id="pins" pointer-events="none"></g>`;
+  $('board').innerHTML=h;
+}
+
+// Turniej: t.m to lista meczów. a i b to numery graczy (null = wolny los), w to zwycięzca,
+// l to legi, d to bilans punktowy gracza a. Najpierw leżą mecze grupowe (g = numer grupy),
+// od indeksu ko drabinka. Jej dalsze pary wynikają z tabel (q = [grupa, miejsce]) i z wyników.
+let ask=false,sel=null;
+const G=()=>S.mid==null?S.game:S.t.m[S.mid].game;
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function roundRobin(p,g){
+  const q=p.length%2?[...p,null]:[...p],z=q.length,m=[];
+  for(let r=0;r<z-1;r++){
+    for(let k=0;k<z/2;k++){const a=q[k],b=q[z-1-k];if(a!=null&&b!=null)m.push(r%2?{r,g,a:b,b:a}:{r,g,a,b})}
+    q.splice(1,0,q.pop());
+  }
+  return m;
+}
+const hasThird=(c,n)=>!!c.third&&(c.kind==='cup'?n>=4:c.kind==='grp'&&c.groups*c.adv>=4);
+const finalAt=t=>t.m.length-(t.m.at(-1).third?2:1);
+function makeTour(c,names){
+  const n=names.length,p=shuffle(names.map((_,i)=>i)),m=[];
+  const t={kind:c.kind,from:c.from,dbl:c.dbl,legs:c.legs,groups:c.groups,adv:c.adv,third:c.third,names,m,gs:[],ko:0};
+  let first=[];
+  if(c.kind==='cup'){
+    let seeds=[0];
+    while(seeds.length<n){const z=seeds.length*2;seeds=seeds.flatMap(x=>[x,z-1-x])}
+    for(let k=0;k<seeds.length;k+=2)first.push({a:p[seeds[k]]??null,b:p[seeds[k+1]]??null});
+  }else{
+    const c0=c.kind==='grp'?c.groups:1;
+    t.gs=Array.from({length:c0},(_,g)=>p.filter((_,i)=>i%c0===g));
+    m.push(...t.gs.flatMap(roundRobin).sort((x,y)=>x.r-y.r||x.g-y.g));
+    t.ko=m.length;
+    if(c.kind==='grp'){
+      // Gracze z jednej grupy trafiają do różnych połówek drabinki.
+      for(let g=0;g<c0;g+=2)first.push({q:[[g,0],[g+1,c.adv-1]]});
+      if(c.adv===2)for(let g=0;g<c0;g+=2)first.push({q:[[g+1,0],[g,1]]});
+    }
+  }
+  if(first.length)for(let r=100,k=first.length;k>=1;r++,k/=2)for(let j=0;j<k;j++)m.push({...(r===100?first[j]:{}),r});
+  // Mecz o 3. miejsce leży na samym końcu, za finałem.
+  if(hasThird(c,n))m.push({r:200,third:true});
+  return t;
+}
+const koStart=t=>t.kind==='all'?t.m.length:t.ko||0;
+const firstCount=t=>{const s=koStart(t);return t.m.filter((x,i)=>i>=s&&x.r===t.m[s].r).length};
+const groupDone=(t,g)=>t.m.every(x=>x.g!==g||x.w!=null);
+// Mecze drabinki leżą kolejno rundami, więc każdy dostaje zwycięzców dwóch wcześniejszych.
+function sides(t,i){
+  const x=t.m[i],s=koStart(t);
+  if(x.third)return[i-3,i-2].map(j=>{const w=winner(t,j);return w==null?undefined:sides(t,j).find(p=>p!==w)});
+  if(x.q)return x.q.map(([g,k])=>groupDone(t,g)?standings(t,g)[k].i:undefined);
+  if(i<s||i<s+firstCount(t))return[x.a,x.b];
+  const j=s+(i-s-firstCount(t))*2;return[winner(t,j),winner(t,j+1)];
+}
+function winner(t,i){
+  const x=t.m[i];
+  if(x.a===null||x.b===null)return x.a??x.b;
+  return x.w;
+}
+const started=x=>x.w!=null||!!x.game?.darts.length;
+function locked(t,i){
+  const s=koStart(t);
+  if(i<s)return t.m.some(y=>y.q?.some(q=>q[0]===t.m[i].g)&&started(y));
+  const F=finalAt(t),th=t.m[F+1];
+  if(i>=F)return false;
+  if(i>=F-2&&th&&started(th))return true;
+  const n=t.m[s+firstCount(t)+((i-s)>>1)];return !!n&&started(n);
+}
+const ready=(t,i)=>{const [a,b]=sides(t,i);return a!=null&&b!=null&&t.m[i].w==null};
+function roundName(t,r){
+  if(t.kind==='all')return'Kolejka '+(r+1);
+  const c=t.m.filter(x=>x.r===r).length;
+  return c===1?'Finał':c===2?'Półfinały':c===4?'Ćwierćfinały':`1/${c} finału`;
+}
+// Kolejność: wygrane, różnica legów, bilans punktowy, a przy remisie dwóch osób ich bezpośredni mecz.
+function standings(t,g=0){
+  const ids=t.gs?.[g]||t.names.map((_,i)=>i),s=ids.map(i=>({name:t.names[i],i,m:0,w:0,f:0,a:0,d:0})),by=i=>s.find(p=>p.i===i);
+  const ms=t.m.filter((x,i)=>i<koStart(t)&&(x.g||0)===g&&x.w!=null);
+  for(const x of ms){
+    const A=by(x.a),B=by(x.b),d=x.d||0;A.m++;B.m++;by(x.w).w++;
+    A.f+=x.l[0];A.a+=x.l[1];B.f+=x.l[1];B.a+=x.l[0];A.d+=d;B.d-=d;
+  }
+  const cmp=(p,q)=>q.w-p.w||(q.f-q.a)-(p.f-p.a)||q.d-p.d;
+  s.sort(cmp);
+  for(let i=0;i<s.length;){
+    let j=i+1;while(j<s.length&&!cmp(s[i],s[j]))j++;
+    if(j-i===2){const x=ms.find(x=>[x.a,x.b].includes(s[i].i)&&[x.a,x.b].includes(s[i+1].i));if(x&&x.w===s[i+1].i)[s[i],s[i+1]]=[s[i+1],s[i]]}
+    else if(j-i>2)for(let k=i;k<j;k++)s[k].tie=i;
+    i=j;
+  }
+  return s;
+}
+function champion(t){
+  if(t.kind!=='all'){const w=winner(t,finalAt(t));return w==null?'':'Turniej wygrywa '+t.names[w]}
+  if(t.m.some(x=>x.w==null))return'';
+  const s=standings(t),top=s.filter(p=>p.tie===0);
+  return top.length?'Remis na szczycie: '+top.map(p=>p.name).join(', '):'Turniej wygrywa '+s[0].name;
+}
+const KEYS=['sum','cnt','att','hit','big'];
+const avg=p=>p.cnt?(p.sum/p.cnt*3).toFixed(1).replace('.',','):'-';
+function tourStats(t,ok){
+  const s=t.names.map(name=>({name,sum:0,cnt:0,att:0,hit:0,big:0,out:0}));
+  t.m.forEach((x,i)=>{
+    if(!x.game?.darts.length||x.w==null||!ok(i))return;
+    const ids=sides(t,i);
+    replay(x.game).ps.forEach((p,j)=>{const q=s[ids[j]];for(const k of KEYS)q[k]+=p[k];q.out=Math.max(q.out,p.out)});
+  });
+  return s;
+}
+const statTable=(ps,dbl)=>`<table class="st"><thead><tr><th>Gracz</th><th>Średnia</th>${dbl?'<th>Podwójne</th>':''}<th>180</th><th>Najw. zak.</th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(p.name)}</td><td><b>${avg(p)}</b></td>${dbl?`<td>${p.att?`<b>${Math.round(p.hit/p.att*100)}%</b><small>${p.hit} z ${p.att}</small>`:'-'}</td>`:''}<td>${p.cnt?p.big:'-'}</td><td>${p.out||'-'}</td></tr>`).join('')}</tbody></table>`;
+
+let ac;
+function tone(f,at,len,type='triangle',vol=.22,to=f){
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
+  o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);
+}
+function sound(hit,ev){
+  if(S.snd===false)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    if(hit){
+      // Stuk lotki: krótki szum i niskie uderzenie.
+      const b=ac.createBuffer(1,ac.sampleRate*.05,ac.sampleRate),c=b.getChannelData(0);
+      for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length)**3;
+      const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=.35;n.connect(g).connect(ac.destination);n.start();
+      tone(170,0,.12,'sine',.5,60);
+    }else tone(240,0,.16,'sine',.2,110);
+    if(ev==='bust'){tone(220,.12,.22,'sawtooth',.12,160);tone(150,.34,.4,'sawtooth',.12,80)}
+    if(ev==='180')[523,659,784,1047].forEach((f,i)=>tone(f,.1+i*.08,.3));
+    if(ev==='leg')[523,784].forEach((f,i)=>tone(f,.12+i*.14,.35));
+    if(ev==='win')[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.12+i*.13,i===5?.8:.3));
+  }catch{}
+}
+
+function drawTour(){
+  const t=S.t,ko=koStart(t),grp=t.kind==='grp',nm=i=>i===null?'wolny los':i===undefined?'czeka na rywala':t.names[i];
+  const F=finalAt(t),th=t.m[F+1]?F+1:-1;
+  // Mecz o 3. miejsce gra się przed finałem.
+  let nx=t.m.findIndex((x,i)=>ready(t,i));if(nx===F&&th>0&&ready(t,th))nx=th;
+  const ch=champion(t),w3=th>0?winner(t,th):null;
+  $('champ').hidden=!ch;$('champ').textContent=ch;if(ch&&w3!=null)$('champ').insertAdjacentHTML('beforeend',`<small>3. miejsce: ${esc(nm(w3))}</small>`);
+  $('next').hidden=nx<0;
+  if(nx>=0){const [a,b]=sides(t,nx);$('next').dataset.i=nx;$('next').textContent=`${t.m[nx].game?.darts.length?'Dokończ':'Graj'}: ${nm(a)} i ${nm(b)}`}
+  const card=i=>{
+    const x=t.m[i],s=sides(t,i),w=winner(t,i),real=s[0]!=null&&s[1]!=null;
+    return`<button class="m${i===nx?' go':''}" data-i="${i}" ${real?'':'disabled'}>${s.map((p,j)=>`<span class="${p==null||(w!=null&&p!==w)?'x':w!=null?'w':''}"><i>${p===undefined&&x.q?`${x.q[j][1]+1}. z grupy ${'ABCD'[x.q[j][0]]}`:esc(nm(p))}</i>${x.l&&x.w!=null?`<b>${x.l[j]}</b>`:''}</span>`).join('')}</button>`;
+  };
+  const cards=f=>'<div class="list">'+t.m.map((x,i)=>f(x,i)?card(i):'').join('')+'</div>';
+  const gs=tourStats(t,i=>i<ko);
+  $('tstats').hidden=!ch;
+  $('tstats').innerHTML=ch?'<h2>Statystyki turnieju</h2>'+statTable(tourStats(t,()=>true).sort((a,b)=>(b.cnt?b.sum/b.cnt:-1)-(a.cnt?a.sum/a.cnt:-1)),t.dbl)+'<p class="tip">Średnia na trzy lotki ze wszystkich meczów granych na tarczy. Mecze z wpisanym wynikiem się nie liczą.</p>':'';
+  const table=g=>{
+    const s=standings(t,g),cutTie=grp&&groupDone(t,g)&&s[t.adv]&&s[t.adv].tie!=null&&s[t.adv].tie===s[t.adv-1].tie;
+    return`<table><thead><tr><th>Nr</th><th>Gracz</th><th>M</th><th>W</th><th>Legi</th><th>+/-</th><th>Śr.</th></tr></thead><tbody>${s.map((p,i)=>`<tr class="${grp&&i<t.adv?'up':''}"><td>${i+1}</td><td>${esc(p.name)}</td><td>${p.m}</td><td>${p.w}</td><td>${p.f}:${p.a}</td><td>${p.d>0?'+':''}${p.d}</td><td>${avg(gs[p.i])}</td></tr>`).join('')}</tbody></table>${cutTie?'<p><b>Pełny remis o awans, zdecydowała kolejność z losowania.</b></p>':''}`;
+  };
+  const tip='<p class="tip">M to mecze, W wygrane, Śr. średnia na trzy lotki. +/- to punkty, które zostały rywalom w legach wygranych, minus te, które zostały graczowi w przegranych.</p>';
+  $('table').className=grp?'two':'';
+  $('table').innerHTML=grp?t.gs.map((_,g)=>`<section><h2>Grupa ${'ABCD'[g]}</h2>${table(g)}${cards(x=>x.g===g)}</section>`).join('')+tip:t.kind==='all'?table(0)+tip:'';
+  // Po fazie grupowej drabinka wskakuje nad tabele.
+  $('table').style.order=grp&&t.gs.every((_,g)=>groupDone(t,g))?1:0;
+  const rs=[...new Set(t.m.filter((x,i)=>!x.third&&(!grp||i>=ko)).map(x=>x.r))];
+  $('rounds').className=t.kind==='all'?'':'cup';
+  $('rounds').innerHTML=rs.map(r=>`<section><h2>${roundName(t,r)}</h2>${cards((x,i)=>x.r===r&&(!grp||i>=ko))}${th>0&&r===t.m[F].r?'<h2>O 3. miejsce</h2>'+cards(x=>x.third):''}</section>`).join('');
+  $('redraw').hidden=t.m.some(started);
+}
+function toNext(){const c=$('rounds'),g=c.querySelector('.go');if(g&&S.t.kind!=='all')c.scrollLeft=g.closest('section').offsetLeft-c.offsetLeft-4}
+function showTour(){S.view='tour';S.mid=null;draw();scrollTo(0,0);toNext()}
+function play(i){
+  const t=S.t,x=t.m[i];
+  const names=sides(t,i).map(p=>t.names[p]);
+  if(!x.game?.darts.length)x.game={first:x.game?.names.join()===names.join()?x.game.first:null,names,from:t.from,dbl:t.dbl,legs:t.legs,darts:[]};
+  S.mid=i;S.view='game';draw();scrollTo(0,0);
+}
+function openMatch(i){
+  sel=i;const t=S.t,x=t.m[i],[a,b]=sides(t,i).map(p=>t.names[p]),L=locked(t,i);
+  $('dt').textContent=`${a} i ${b}`;
+  const bt=(k,s,c='')=>`<button data-a="${k}" class="${c}">${esc(s)}</button>`;
+  $('da').innerHTML=x.w==null?bt('play',x.game?.darts.length?'Dokończ mecz':'Graj na tarczy','main')+bt('0','Wpisz wygraną: '+a)+bt('1','Wpisz wygraną: '+b)+(i<koStart(t)?'<label for="left">Ile punktów zostało przegranemu (do bilansu +/-, można pominąć)</label><input id="left" type="number" inputmode="numeric" min="0" placeholder="0">':'')
+    :(x.game?bt('play','Pokaż mecz'):'')+(L?'<p>Kolejna runda już trwa, więc tego wyniku nie można zmienić.</p>':bt('clear','Skasuj wynik'));
+  $('dlg').showModal();
+}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function drawSetup(){
+  const c=S.cfg;
+  $('names').innerHTML=c.names.map((n,i)=>`<div class="row"><input id="name${i}" data-i="${i}" maxlength="16" aria-label="Imię gracza ${i+1}" placeholder="Gracz ${i+1}" value="${esc(n)}"><button data-del="${i}" aria-label="Usuń gracza ${i+1}" ${c.names.length<2?'disabled':''}>Usuń</button></div>`).join('');
+  const T=c.mode==='tour',n=c.names.length,max=!T?8:c.kind==='all'?16:32,g=T&&c.kind==='grp',min=g?c.groups*2:2;
+  $('grp').hidden=!g;$('thirdBox').hidden=!T||c.kind==='all';
+  $('kinds').hidden=!T;
+  $('add').disabled=n>=max;
+  $('start').disabled=n>max||(T&&n<min);
+  const sz=Array.from({length:g?c.groups:1},(_,i)=>Math.floor((n+(g?c.groups:1)-1-i)/(g?c.groups:1)));
+  const games=c.kind==='cup'?n-1:sz.reduce((a,k)=>a+k*(k-1)/2,0)+(g?c.groups*c.adv-1:0);
+  const all=games+(hasThird(c,n)?1:0);
+  $('note').textContent=n>max?`Za dużo graczy: w tym trybie może grać najwyżej ${max}.`:T&&n<min?`Potrzeba co najmniej ${min} graczy.`:T?`Graczy: ${n}, meczów do rozegrania: ${all}. ${g?`Grupy po: ${sz.join(', ')}. Składy`:'Pary'} wylosuje apka.`:'';
+  $('start').textContent=ask?'Na pewno? Obecny turniej zniknie':T?g?'Losuj grupy i zacznij':'Losuj pary i zacznij':'Zacznij mecz';
+  $('backT').hidden=!S.t;
+  document.querySelectorAll('.opts[data-k]').forEach(o=>o.innerHTML=OPTS[o.dataset.k].map(([v,t],i)=>`<button data-o="${i}" aria-pressed="${c[o.dataset.k]===v}">${t}</button>`).join(''));
+  $('back').hidden=!S.game;
+}
+function drawGame(){
+  const g=G(),st=replay(g),x=S.mid==null?null:S.t.m[S.mid],L=x&&locked(S.t,S.mid);
+  if(x&&!L){
+    if(st.win){x.w=sides(S.t,S.mid)[st.cur];x.l=st.ps.map(p=>p.legs);x.d=st.ps[0].bal}
+    else{delete x.w;delete x.l;delete x.d}
+  }
+  const ask=g.first==null&&!g.darts.length&&g.names.length>1;
+  $('bull').hidden=!ask;for(const k of ['board','msg','darts'])$(k).toggleAttribute('hidden',ask);
+  $('bn').innerHTML=ask?g.names.map((n,i)=>`<button data-f="${i}">${esc(n)}</button>`).join(''):'';
+  $('snd').textContent=S.snd===false?'Dźwięk: wyłączony':'Dźwięk: włączony';
+  $('menu').textContent=x?'Do turnieju':'Nowa gra';
+  $('again').textContent=x?'Wróć do turnieju':'Rewanż';
+  $('players').className=st.ps.length>2?'many':'';
+  $('players').innerHTML=st.ps.map((p,i)=>`<div class="p${i===st.cur&&!st.win&&!ask?' on':''}"><div class="t"><span>${esc(p.name)}</span>${g.legs>1?`<span>${p.legs}/${g.legs}</span>`:''}</div><b class="n">${p.left}</b><small>Średnia ${p.cnt?(p.sum/p.cnt*3).toFixed(1).replace('.',','):'0,0'}</small></div>`).join('');
+  const cur=st.ps[st.cur],tip=!st.win&&checkout(cur.left,3-st.visit.length,g.dbl);
+  $('msg').textContent=[st.visit.length?'':st.msg,tip?'Zakończ: '+tip:''].filter(Boolean).join(' · ')||(st.win?'':'Rzuca: '+cur.name);
+  const v=st.win?st.prev:st.visit;
+  $('darts').innerHTML=[0,1,2].map(i=>`<div>${v[i]?label(v[i]):'&nbsp;'}</div>`).join('')+`<div aria-label="Suma kolejki">${v.reduce((a,d)=>a+pts(d),0)}</div>`;
+  $('pins').innerHTML=(st.visit.length?st.visit:st.prev).filter(d=>d.length>2).map(d=>`<circle cx="${+d[2]}" cy="${+d[3]}" r="7" fill="#fff" stroke="#17130c" stroke-width="3" opacity="${st.visit.length?1:.5}"/>`).join('');
+  $('win').hidden=!st.win; if(st.win){$('who').textContent='Wygrywa '+st.win.name;$('mstats').innerHTML=statTable(st.ps,g.dbl)}
+  $('miss').disabled=!!st.win||ask; $('undo').disabled=(!g.darts.length&&g.first==null)||!!L;
+}
+function draw(){
+  $('setup').hidden=S.view!=='setup';$('game').hidden=S.view!=='game';
+  $('tour').hidden=S.view!=='tour';
+  S.view==='game'?drawGame():S.view==='tour'?drawTour():drawSetup();
+  save();
+}
+function thrown(d){const g=G();if(replay(g).win)return;g.darts.push(d);sound(d[0],replay(g).ev);draw()}
+function begin(names){S.mid=null;S.game={...S.cfg,names,darts:[]};S.view='game';draw();scrollTo(0,0)}
+
+$('names').oninput=e=>{S.cfg.names[e.target.dataset.i]=e.target.value;save()};
+$('names').onclick=e=>{const i=e.target.dataset.del;if(i!=null){S.cfg.names.splice(i,1);draw()}};
+function addName(){if($('add').disabled)return;S.cfg.names.push('');draw();$('name'+(S.cfg.names.length-1)).focus()}
+$('add').onclick=addName;
+$('names').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();const n=$('name'+(+e.target.dataset.i+1));n?n.focus():addName()}};
+document.querySelectorAll('.opts[data-k]').forEach(o=>o.onclick=e=>{const i=e.target.dataset.o;if(i!=null){ask=false;S.cfg[o.dataset.k]=OPTS[o.dataset.k][i][0];draw()}});
+$('start').onclick=()=>{
+  let names=S.cfg.names.map((n,i)=>n.trim()||'Gracz '+(i+1));
+  if(S.cfg.mode!=='tour')return begin(names);
+  if(S.t&&!ask&&S.t.m.some(started)&&!champion(S.t)){ask=true;return draw()}
+  ask=false;
+  const used=new Set();
+  names=names.map(n=>{let u=n,k=2;while(used.has(u))u=`${n} (${k++})`;used.add(u);return u});
+  S.t=makeTour(S.cfg,names);showTour();
+};
+$('backT').onclick=()=>{ask=false;showTour()};
+$('tmenu').onclick=()=>{S.view='setup';draw();scrollTo(0,0)};
+$('redraw').onclick=()=>{S.t=makeTour(S.t,S.t.names);showTour()};
+$('next').onclick=()=>play(+$('next').dataset.i);
+$('table').onclick=$('rounds').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openMatch(+b.dataset.i)};
+$('dx').onclick=()=>$('dlg').close();
+$('da').onclick=e=>{
+  const a=e.target.dataset.a;if(!a)return;
+  const x=S.t.m[sel],left=Math.max(0,Math.round(+$('left')?.value||0));$('dlg').close();
+  if(a==='play')return play(sel);
+  delete x.game;delete x.w;delete x.l;delete x.d;
+  if(a!=='clear'){x.w=sides(S.t,sel)[+a];x.l=a==='0'?[S.t.legs,0]:[0,S.t.legs];x.d=a==='0'?left:-left}
+  draw();toNext();
+};
+$('back').onclick=()=>{ask=false;S.mid=null;S.view='game';draw()};
+$('menu').onclick=()=>{if(S.mid!=null)return showTour();S.view='setup';draw()};
+$('undo').onclick=()=>{const g=G();if(g.darts.length)g.darts.pop();else g.first=null;draw()};
+$('bn').onclick=e=>{const i=e.target.dataset.f;if(i!=null){G().first=+i;draw()}};
+$('snd').onclick=()=>{S.snd=S.snd===false;draw();sound(20,'')};
+$('miss').onclick=()=>thrown([0,1]);
+$('again').onclick=()=>{if(S.mid!=null)return showTour();const g=S.game;S.game={...g,names:[...g.names.slice(1),g.names[0]],darts:[],first:null};draw()};
+$('board').onclick=e=>{
+  const t=e.target.closest('[data-n]');if(!t)return;
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('board').getScreenCTM().inverse());
+  thrown([+t.dataset.n,+t.dataset.m,Math.round(p.x),Math.round(p.y)]);
+};
+$('board').onkeydown=e=>{const t=e.target.closest('[data-n]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();thrown([+t.dataset.n,+t.dataset.m])}};
+
+if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Ekran nie gaśnie w trakcie gry.
+let lock=null;
+async function awake(){try{if((!lock||lock.released)&&document.visibilityState==='visible')lock=await navigator.wakeLock.request('screen')}catch{}}
+addEventListener('click',awake);document.addEventListener('visibilitychange',awake);
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+const boot=d=>{
+  if(!d?.cfg){try{d=JSON.parse(localStorage.getItem(KEY))}catch{}}
+  if(d?.cfg)S={...S,...d,cfg:{...S.cfg,...d.cfg}};
+  draw();if(S.view==='tour')toNext();
+};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
