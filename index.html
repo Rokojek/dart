@@ -50,7 +50,7 @@ button:disabled{opacity:.45;cursor:default}
 #board [data-n]{cursor:pointer}
 #board [data-n]:hover{filter:brightness(1.25)}
 #board [data-n]:focus-visible{outline:none;stroke:#fff;stroke-width:4}
-#board text{fill:#fff3cd;font:800 24px "Barlow Condensed","Arial Narrow",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#board text,#bb>text{fill:#fff3cd;font:800 24px "Barlow Condensed","Arial Narrow",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .acts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 #win{background:var(--red);color:#fff;border-radius:12px;padding:20px;text-align:center}
 #win h2{font-size:40px;overflow-wrap:anywhere}
@@ -59,8 +59,8 @@ button:disabled{opacity:.45;cursor:default}
 #bull h2,#tstats h2{font-size:28px}
 #bull p{margin:8px 0 12px}
 #callers button{padding-inline:4px}
-#bb{display:block;width:100%;max-width:380px;margin:0 auto 12px;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#bb text{fill:#17130c;font:800 11px "Barlow Condensed","Arial Narrow",sans-serif;text-anchor:middle;dominant-baseline:central}
+#bb{display:block;width:100%;max-width:min(560px,62vh);margin:0 auto 12px;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#bpins text{fill:#17130c;font:800 20px "Barlow Condensed","Arial Narrow",sans-serif;text-anchor:middle;dominant-baseline:central}
 #bgo{width:100%;min-height:60px;font-size:20px}
 #rec{max-width:620px;margin:auto;padding:28px 16px 40px;display:grid;gap:16px}
 #rec h1{font-size:44px}#rec p{margin:0}
@@ -174,9 +174,9 @@ dialog button{display:block;width:100%;margin-top:8px;overflow-wrap:anywhere}
   <div id="darts"></div>
   <div id="win" hidden><h2 id="who"></h2><div id="mstats"></div><button id="again">Rewanż</button></div>
   <div id="bull" hidden><h2>Rzut na bulla</h2><p id="bt" role="status"></p>
-    <svg id="bb" viewBox="-120 -120 240 240" role="img" aria-label="Zbliżenie na środek tarczy, stuknij miejsce lotki"></svg>
+    <svg id="bb" viewBox="-250 -250 500 500" role="img" aria-label="Tarcza, stuknij miejsce lotki"></svg>
     <button id="bgo" class="main" hidden>Zaczynamy</button>
-    <p id="bh">Lotka dalej od środka? Stuknij na brzegu. Możesz też od razu wskazać, kto zaczyna:</p><div id="bn"></div></div>
+    <p id="bh">Możesz też od razu wskazać, kto zaczyna:</p><div id="bn"></div></div>
   <svg id="board" viewBox="-250 -250 500 500" role="group" aria-label="Tarcza, stuknij pole trafione lotką"></svg>
   <div class="acts"><button id="undo">Cofnij</button><button id="miss" class="main">Pudło</button><button id="menu">Nowa gra</button><button id="snd"></button></div>
 </main>
@@ -526,15 +526,17 @@ function sound(hit,ev){
 }
 
 // Rzut na bulla: zaznaczone lotki po kolei, najbliższa środka zaczyna.
-$('bb').innerHTML='<circle r="119" fill="#17130c"/>'+ORDER.map((n,i)=>{const a=(i-.5)*Math.PI/10,b=a+Math.PI/10,p=(r,t)=>`${(r*Math.sin(t)).toFixed(2)} ${(-r*Math.cos(t)).toFixed(2)}`;return i%2?`<path d="M0 0L${p(115,a)}A115 115 0 0 1 ${p(115,b)}Z" fill="#f3e3b8"/>`:''}).join('')+'<circle r="50" fill="var(--green)"/><circle r="20" fill="var(--red)"/><g id="bpins"></g>';
+// Ta sama tarcza co w grze, tylko bez klikalnych pól.
+for(const e of $('board').children)if(e.id!=='pins'){const c=e.cloneNode(true);for(const k of ['data-n','data-m','tabindex','role','aria-label'])c.removeAttribute(k);$('bb').append(c)}
+$('bb').insertAdjacentHTML('beforeend','<g id="bpins"></g>');
 function nearest(b){
   const d=b.map(([x,y],i)=>({i,d:Math.hypot(x,y)})).sort((p,q)=>p.d-q.d);
-  return d.length>1&&d[1].d-d[0].d<1?null:d[0].i;
+  return d.length>1&&d[1].d-d[0].d<2?null:d[0].i;
 }
 function drawBull(g){
   const b=g.bull||[],full=b.length>=g.names.length,w=full?nearest(b):null;
   $('bt').textContent=!full?`Rzuca ${g.names[b.length]}. Stuknij tam, gdzie wbiła się lotka.`:w==null?'Remis, rzućcie jeszcze raz.':`Najbliżej środka: ${g.names[w]}.`;
-  $('bpins').innerHTML=b.map(([x,y],i)=>`<circle cx="${+x}" cy="${+y}" r="8" fill="#fff" stroke="#17130c" stroke-width="${i===w?4:2}"/><text x="${+x}" y="${+y}">${i+1}</text>`).join('');
+  $('bpins').innerHTML=b.map(([x,y],i)=>`<circle cx="${+x}" cy="${+y}" r="14" fill="#fff" stroke="#17130c" stroke-width="${i===w?6:3}"/><text x="${+x}" y="${+y}">${i+1}</text>`).join('');
   $('bgo').hidden=!full;$('bgo').textContent=w==null?'Rzut od nowa':'Zaczyna '+g.names[w];
   $('bh').hidden=full&&w!=null;$('bn').hidden=full&&w!=null;
   $('bn').innerHTML=g.names.map((n,i)=>`<button data-f="${i}">${i+1}. ${esc(n)}</button>`).join('');
@@ -693,7 +695,7 @@ $('menu').onclick=()=>{if(S.mid!=null)return showTour();S.view='setup';draw()};
 $('undo').onclick=()=>{const g=G();hush();if(g.darts.length)g.darts.pop();else if(g.first!=null)g.first=null;else g.bull?.pop();draw()};
 $('bb').onclick=e=>{
   const g=G();g.bull=g.bull||[];if(g.bull.length>=g.names.length)return;
-  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('bb').getScreenCTM().inverse()),k=Math.min(1,115/Math.hypot(p.x,p.y));
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('bb').getScreenCTM().inverse()),k=Math.min(1,235/Math.hypot(p.x,p.y));
   g.bull.push([+(p.x*k).toFixed(1),+(p.y*k).toFixed(1)]);sound(20,'');draw();
 };
 $('bgo').onclick=()=>{const g=G(),w=nearest(g.bull);if(w==null)g.bull=[];else g.first=w;draw()};
