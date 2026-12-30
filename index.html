@@ -157,7 +157,7 @@ dialog button{display:block;width:100%;margin-top:8px;overflow-wrap:anywhere}
 </main>
 <main id="rec" hidden>
   <h1>Twój caller</h1>
-  <p id="rhelp">Włącz nagrywanie i mów to, co widzisz. Po chwili ciszy apka sama zapisze nagranie i pokaże następne. Czego nie nagrasz, przeczyta głos z telefonu.</p>
+  <p id="rhelp">Włącz nagrywanie i mów to, co widzisz. Po chwili ciszy apka sama zapisze nagranie i pokaże następne. Czego nie nagrasz, powie wbudowany angielski caller.</p>
   <div id="rnow"><b id="rword"></b><span id="rstate" role="status"></span><div id="rbar"><i></i></div></div>
   <button id="rgo" class="main">Nagrywaj</button>
   <div class="opts"><button id="rback">Powtórz poprzednie</button><button id="rskip">Pomiń</button></div>
@@ -392,7 +392,11 @@ function enNum(n){
 }
 const spoken=(k,l,i)=>WORDS[l][k]||(l==='pl'?(k==='0'?'Zero':k):k==='0'&&!i?'No score':enNum(+k));
 let callId=0,playing=null;
-const clips=new Map();
+const clips=new Map(),pack=new Map();
+const unb64=t=>new Blob([Uint8Array.from(atob(t),c=>c.charCodeAt(0))]);
+// Wbudowany angielski caller. Uzupełnia też braki we własnych nagraniach.
+fetch('caller/en.json').then(r=>r.json()).then(o=>{for(const k in o.clips)pack.set(k,unb64(o.clips[k]))}).catch(()=>{});
+const voice=k=>S.caller==='own'&&clips.get(k)||(S.caller!=='pl'&&pack.get(k))||null;
 function hush(){callId++;try{speechSynthesis.cancel()}catch{}try{playing?.stop()}catch{}playing=null}
 function tts(text,l){
   return new Promise(done=>{
@@ -402,20 +406,20 @@ function tts(text,l){
     u.pitch=.9;u.onend=u.onerror=done;setTimeout(done,5000);speechSynthesis.speak(u);
   });
 }
-async function clip(k){
-  const id=callId,b=await ac.decodeAudioData(await clips.get(k).arrayBuffer());
+async function clip(f){
+  const id=callId,b=await ac.decodeAudioData(await f.arrayBuffer());
   if(id!==callId)return;
   return new Promise(done=>{const n=ac.createBufferSource();n.buffer=b;n.connect(ac.destination);n.onended=done;playing=n;n.start()});
 }
 async function call(parts){
   hush();if(S.snd===false||S.caller==='off'||!parts.length)return;
   const id=callId,l=S.lang;
-  if(S.caller!=='own'||!parts.some(k=>clips.has(k)))
+  if(!parts.some(voice))
     return tts(parts.map((k,i)=>spoken(k,l,i)+(k==='req'||/[!]$/.test(spoken(k,l,i))?'':'.')).join(' '),l);
   audio();
   for(const [i,k] of parts.entries()){
     if(id!==callId)return;
-    try{await(clips.has(k)?clip(k):tts(spoken(k,l,i),l))}catch{}
+    try{await(voice(k)?clip(voice(k)):tts(spoken(k,l,i),l))}catch{}
   }
 }
 function callThrow(st,g){
@@ -667,7 +671,7 @@ $('crec').onclick=()=>{S.view='rec';at=Math.max(0,KEYSR.findIndex(k=>!clips.has(
 $('rgo').onclick=()=>{if(mic){stopRec();drawRec()}else startRec()};
 $('rback').onclick=()=>{at=Math.max(0,at-1);mic?.cut.reset();drawRec()};
 $('rskip').onclick=()=>{at=Math.min(KEYSR.length-1,at+1);mic?.cut.reset();drawRec()};
-$('rlist').onclick=e=>{const i=e.target.dataset.r;if(i==null)return;at=+i;mic?.cut.reset();drawRec();if(!mic&&clips.has(KEYSR[at])){hush();audio();clip(KEYSR[at]).catch(()=>{})}};
+$('rlist').onclick=e=>{const i=e.target.dataset.r;if(i==null)return;at=+i;mic?.cut.reset();drawRec();if(!mic&&clips.has(KEYSR[at])){hush();audio();clip(clips.get(KEYSR[at])).catch(()=>{})}};
 $('rout').onclick=()=>{stopRec();hush();S.view='setup';draw();scrollTo(0,0)};
 $('rexp').onclick=async()=>{
   const o={};for(const [k,b] of clips){const u=new Uint8Array(await b.arrayBuffer());let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));o[k]=btoa(t)}
