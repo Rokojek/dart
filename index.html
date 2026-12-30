@@ -242,6 +242,7 @@ select{font:700 16px/1.2 Barlow,sans-serif;color:inherit;background:var(--card);
 #going .main{font-size:17px;min-height:50px}
 #fnote{margin-top:-14px}
 .range{display:flex;gap:4px}
+.flr .range button{white-space:nowrap}
 .range button{background:none;color:var(--dim);min-height:42px;font-size:15px;padding:4px 12px}
 .range [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 .fl .opts button{font-size:15px;padding-inline:2px}
@@ -328,8 +329,8 @@ select{font:700 16px/1.2 Barlow,sans-serif;color:inherit;background:var(--card);
   <div class="pair" style="order:3"><button id="redraw">Losuj od nowa</button><button id="tdel">Usuń rozgrywki</button></div>
 </main>
 <main id="stats" class="page" hidden>
-  <h1>Statystyki</h1>
-  <div class="fl"><div class="opts" id="stabs"></div><div class="flr"><div class="range" id="ssrc"></div><select id="sdays" aria-label="Okres"><option value="0">Od początku</option><option value="30">30 dni</option><option value="7">7 dni</option></select></div></div>
+  <div class="flr"><h1>Statystyki</h1><select id="sdays" aria-label="Okres"><option value="0">Od początku</option><option value="30">30 dni</option><option value="7">7 dni</option></select></div>
+  <div class="fl"><div class="opts" id="stabs"></div><div class="flr"><div class="range" id="ssrc"></div></div></div>
   <div id="sbody"></div>
 </main>
 <main id="whoV" class="page" hidden>
@@ -635,7 +636,7 @@ function compMatches(t,ok=()=>true){
   });
 }
 function single(g){const st=played(g);return st.win?{names:g.names,w:st.cur,l:st.ps.map(p=>p.legs),game:g,at:g.at||0,id:g.id,bot:g.bot}:null}
-const counts=x=>S.sv.src==='bot'?x.bot:x.off;
+const counts=x=>S.sv.src==='bot'?x.bot:S.sv.src==='fr'?!x.off&&!x.bot:x.off;
 const everyMatch=()=>[...S.hist.map(single),S.game&&single(S.game),...S.comps.flatMap(t=>compMatches(t))].filter(Boolean).sort((a,b)=>b.at-a.at);
 function agg(ms){
   const by=new Map();
@@ -732,10 +733,10 @@ const inRange=ms=>S.sv.days?ms.filter(x=>x.at>Date.now()-S.sv.days*864e5):ms;
 const pressed=(k,v,l,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
 function drawStats(){
   const v=S.sv,every=inRange(everyMatch()),ms=v.tab==='ms'?every:every.filter(counts),ps=agg(ms);shown=ms;
-  $('sdays').value=v.days;$('ssrc').innerHTML=v.tab==='ms'?'<span class="tip">Wszystkie mecze</span>':[['of','Ligi i turnieje'],['bot','Z botem']].map(([d,l])=>pressed('src',d,l,v.src===d)).join('');
+  $('sdays').value=v.days;$('ssrc').innerHTML=v.tab==='ms'?'<span class="tip">Wszystkie mecze</span>':[['of','Ligi i turnieje'],['fr','Towarzyskie'],['bot','Z botem']].map(([d,l])=>pressed('src',d,l,v.src===d)).join('');
   $('stabs').innerHTML=[['pl','Ranking'],['vs','Porównaj'],['rec','Rekordy'],['ms','Mecze']].map(([d,l])=>pressed('t',d,l,v.tab===d)).join('');
   const el=$('sbody');
-  if(!ms.length){el.innerHTML=`<div class="empty">${v.days?'W tym czasie nie było takich meczów.':v.tab==='ms'?'Jeszcze nic tu nie ma.':v.src==='bot'?'Zagraj z DartBotem, a tu pojawią się Twoje statystyki z gry na bota.':'Zagraj mecz w lidze albo turnieju, a tu pojawi się ranking, rekordy i profil każdego zawodnika. Mecze towarzyskie nie liczą się do statystyk.'}</div>`;return}
+  if(!ms.length){el.innerHTML=`<div class="empty">${v.days?'W tym czasie nie było takich meczów.':v.tab==='ms'?'Jeszcze nic tu nie ma.':v.src==='bot'?'Zagraj z DartBotem, a tu pojawią się Twoje statystyki z gry na bota.':v.src==='fr'?'Zagraj mecz towarzyski, a tu pojawi się osobny ranking z luźnych gier.':'Zagraj mecz w lidze albo turnieju, a tu pojawi się ranking, rekordy i profil każdego zawodnika. Mecze towarzyskie mają osobną zakładkę obok.'}</div>`;return}
   if(v.tab==='pl'){
     const [,f,s]=SORT[v.sort]||SORT.avg,r=[...ps].sort((a,b)=>f(b)-f(a)),max=Math.max(...r.map(f))||1;
     el.innerHTML=`<div class="chips" id="sorts">${Object.entries(SORT).map(([k,[l]])=>pressed('s',k,l,v.sort===k)).join('')}</div><div class="stack8" id="plist">${r.map((p,i)=>`<button class="rk${i?'':' top'}" data-p="${esc(pk(p.name))}"><span class="no">${i+1}</span>${ava(p.name)}<span class="in"><strong>${esc(p.name)}</strong><small>Mecze ${p.w}:${p.m-p.w}, legi ${p.lf}:${p.la}</small>${form(p.form.slice(0,5).reverse())}</span><b>${s(p)}</b><i><u style="width:${f(p)/max*100}%"></u></i></button>`).join('')}</div>`;
@@ -770,7 +771,7 @@ function drawWho(){
     for(const k in q.da){const d=da[k]=da[k]||[0,0];d[0]+=q.da[k][0];d[1]+=q.da[k][1]}
     vis.push(...q.vis);if(q.cnt)line.push({y:q.sum/q.cnt*3,x});
   }
-  $('wname').textContent=p.name;$('wsrc').textContent=S.sv.src==='bot'?'Statystyki z gry na bota':'Statystyki z lig i turniejów';
+  $('wname').textContent=p.name;$('wsrc').textContent=S.sv.src==='bot'?'Statystyki z gry na bota':S.sv.src==='fr'?'Statystyki z meczów towarzyskich':'Statystyki z lig i turniejów';
   $('whero').innerHTML=`<div><b>${avg(p)}</b><span>średnia na trzy lotki</span></div><div><b>${Math.round(p.w/p.m*100)}%</b><span>wygranych, ${p.w} z ${p.m}</span></div>${form(p.form.slice(0,10).reverse())}`;
   const sec=(h,b)=>`<section><h2>${h}</h2>${b}</section>`;
   const bk=[[0,39,'0 do 39'],[40,59,'40 do 59'],[60,99,'60 do 99'],[100,139,'100 do 139'],[140,179,'140 do 179'],[180,180,'180']].map(([a,b,l])=>[l,vis.filter(v=>v>=a&&v<=b).length]),bm=Math.max(...bk.map(b=>b[1]));
@@ -1075,7 +1076,7 @@ function drawSetup(){
   $('known').hidden=!kn.length;$('known').innerHTML=kn.map(n=>`<button data-n="${esc(n)}">+ ${esc(n)}</button>`).join('');
   const of=!T&&S.fk==='of';
   $('fkind').hidden=$('fnote').hidden=T;for(const b of $('fkind').children)b.setAttribute('aria-pressed',b.dataset.f===S.fk);
-  $('fnote').textContent=of?'Mecz z ligi albo turnieju. Liczy się do rankingu, rekordów i profili.':bo?'Statystyki z gry na bota masz osobno, nie mieszają się z ligami i turniejami.':'Luźna gra. Dostaniesz podsumowanie, ale nie wejdzie do rankingu, rekordów ani profili.';
+  $('fnote').textContent=of?'Mecz z ligi albo turnieju. Liczy się do rankingu, rekordów i profili.':bo?'Statystyki z gry na bota masz osobno, nie mieszają się z ligami i turniejami.':'Luźna gra. Ma osobne statystyki, nie miesza się z ligami i turniejami.';
   $('lvBox').hidden=!bo;$('add').hidden=bo;
   if(bo){const [,av,t]=BOTS[c.lv-1];$('lvs').innerHTML=BOTS.map(([,a],i)=>`<button data-lv="${i+1}" aria-pressed="${c.lv===i+1}" aria-label="Poziom ${i+1}, średnia ${a}"><b>${i+1}</b>śr. ${a}</button>`).join('');$('lvt').textContent=`${t}. Średnio ${av} na trzy lotki, czyli zwykle około ${Math.round(1503/av)} lotek na leg 501.`}
   $('setupForm').hidden=!!of;$('offl').hidden=!of;
