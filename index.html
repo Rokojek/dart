@@ -237,6 +237,9 @@ select{font:700 16px/1.2 Barlow,sans-serif;color:inherit;background:var(--card);
 #lvs button{display:grid;gap:3px;padding:10px 2px;font-size:13px;font-weight:500;color:var(--dim);text-align:center}
 #lvs b{font:800 32px/1 var(--num);color:var(--ink)}
 #lvs [aria-pressed=true],#lvs [aria-pressed=true] b{background:var(--y);color:var(--dark)}
+.big .plain button{font:700 15px/1.2 Barlow,sans-serif;min-height:46px}
+#lsBox{margin-bottom:8px}
+#lgSep h3{font-size:16px;margin:8px 0 6px}
 .formy{display:grid;gap:24px}
 #going{display:grid;gap:12px}
 #going .main{font-size:17px;min-height:50px}
@@ -308,7 +311,8 @@ select{font:700 16px/1.2 Barlow,sans-serif;color:inherit;background:var(--card);
   <section id="thirdBox"><h2>Mecz o 3. miejsce</h2><div class="opts" data-k="third"></div></section>
   <section><h2>Gracze</h2><div id="names"></div><button id="add">Dodaj gracza</button><div id="known" class="chips" aria-label="Znani gracze"></div></section>
   <section class="big"><h2>Punkty na start</h2><div class="opts" data-k="from"></div></section>
-  <section class="big"><h2>Wygrane legi do zwycięstwa</h2><div class="opts" data-k="legs"></div></section>
+  <section class="big"><h2>Wygrane legi do zwycięstwa</h2><div class="opts plain" id="lsBox" data-k="ls"></div><div class="opts" id="lgAll" data-k="legs"></div>
+    <div id="lgSep" class="stack8"><div id="lgGBox"><h3>Grupy</h3><div class="opts" data-k="lgG"></div></div><div><h3>Faza pucharowa</h3><div class="opts" data-k="lgK"></div></div><div><h3 id="lgFh"></h3><div class="opts" data-k="lgF"></div></div></div></section>
   <section><h2>Zakończenie</h2><div class="opts" data-k="dbl"></div></section>
   <p id="note" role="status"></p>
   <button id="start" class="main"></button>
@@ -386,7 +390,7 @@ select{font:700 16px/1.2 Barlow,sans-serif;color:inherit;background:var(--card);
 const $=i=>document.getElementById(i), KEY='licznik-darta';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
-const OPTS={kind:[['grp','Grupy i puchar'],['cup','Puchar'],['all','Liga']],rounds:[[1,'Jeden'],[2,'Mecz i rewanż']],groups:[1,2,3,4,5,6,7,8].map(v=>[v,v]),adv:[1,2,3,4,5,6,7,8].map(v=>[v,v]),third:[[true,'Tak'],[false,'Nie']],from:[[301,'301'],[501,'501'],[701,'701']],dbl:[[true,'Podwójną'],[false,'Dowolnym polem']],legs:[1,2,3,4,5,7].map(v=>[v,v])};
+const OPTS={kind:[['grp','Grupy i puchar'],['cup','Puchar'],['all','Liga']],rounds:[[1,'Jeden'],[2,'Mecz i rewanż']],groups:[1,2,3,4,5,6,7,8].map(v=>[v,v]),adv:[1,2,3,4,5,6,7,8].map(v=>[v,v]),third:[[true,'Tak'],[false,'Nie']],from:[[301,'301'],[501,'501'],[701,'701']],dbl:[[true,'Podwójną'],[false,'Dowolnym polem']],ls:[[0,'Cały turniej tak samo'],[1,'Osobno na etapy']],...Object.fromEntries(['legs','lgG','lgK','lgF'].map(k=>[k,[1,2,3,4,5,7].map(v=>[v,v])]))};
 // cfg: ustawienia nowej gry, game: trwający mecz (ustawienia + lista rzutów [pole, mnożnik, x, y])
 let S={cfg:{names:['Gracz 1','Gracz 2'],from:501,dbl:true,legs:1,mode:'match',kind:'grp',groups:2,adv:2,third:true,rounds:1,cname:''},game:null,comps:[],cid:null,hist:[],sv:{tab:'pl',sort:'avg',days:0},mid:null,view:'setup',caller:'en',lang:'en'};
 
@@ -547,7 +551,7 @@ function koPairs(G,adv){
 const isBye=x=>x.a===null||x.b===null||!!x.q?.includes(null);
 function makeTour(c,names){
   const n=names.length,p=shuffle(names.map((_,i)=>i)),m=[];
-  const t={kind:c.kind,from:c.from,dbl:c.dbl,id:c.id||uid(),name:c.name,at:c.at||Date.now(),legs:c.legs,groups:c.groups,adv:c.adv,third:c.third,rounds:c.rounds,names,m,gs:[],ko:0};
+  const t={kind:c.kind,from:c.from,dbl:c.dbl,id:c.id||uid(),name:c.name,at:c.at||Date.now(),legs:c.legs,lg:c.lg||(c.ls&&c.kind!=='all'?{g:c.lgG,k:c.lgK,f:c.lgF}:null),groups:c.groups,adv:c.adv,third:c.third,rounds:c.rounds,names,m,gs:[],ko:0};
   let first=[];
   if(c.kind==='cup'){
     const seeds=seedOrder(n);
@@ -565,6 +569,8 @@ function makeTour(c,names){
   if(hasThird(c,n))m.push({r:200,third:true});
   return t;
 }
+// Ile wygranych legów kończy mecz: jedna liczba albo osobno grupy, puchar i finały (z meczem o 3. miejsce).
+const legsOf=(t,i)=>!t.lg?t.legs:i<koStart(t)?t.lg.g:i>=finalAt(t)?t.lg.f:t.lg.k;
 const koStart=t=>t.kind==='all'?t.m.length:t.ko||0;
 const firstCount=t=>{const s=koStart(t);return t.m.filter((x,i)=>i>=s&&x.r===t.m[s].r).length};
 const groupDone=(t,g)=>t.m.every(x=>x.g!==g||x.w!=null);
@@ -1010,7 +1016,7 @@ function drawTour(){
   // Mecz o 3. miejsce gra się przed finałem.
   const nx=nextIdx(t);
   const ch=champion(t),w3=th>0?winner(t,th):null;
-  $('tname').textContent=t.name;$('tinfo').textContent=`${{all:'Liga',cup:'Puchar',grp:'Grupy i puchar'}[t.kind]}, ${t.from}, do ${t.legs} ${t.legs===1?'wygranego lega':'wygranych legów'}${t.at?', start '+day(t.at):''}`;
+  $('tname').textContent=t.name;$('tinfo').textContent=`${{all:'Liga',cup:'Puchar',grp:'Grupy i puchar'}[t.kind]}, ${t.from}, ${t.lg?`legi: ${t.kind==='grp'?`grupy do ${t.lg.g}, `:''}puchar do ${t.lg.k}, finał do ${t.lg.f}`:`do ${t.legs} ${t.legs===1?'wygranego lega':'wygranych legów'}`}${t.at?', start '+day(t.at):''}`;
   $('champ').hidden=!ch;$('champ').textContent=ch;if(ch&&w3!=null)$('champ').insertAdjacentHTML('beforeend',`<small>3. miejsce: ${esc(nm(w3))}</small>`);
   $('next').hidden=nx<0;
   if(nx>=0){const [a,b]=sides(t,nx);$('next').dataset.i=nx;$('next').textContent=`${t.m[nx].game?.darts.length?'Dokończ':'Graj'}: ${nm(a)} i ${nm(b)}`}
@@ -1045,22 +1051,22 @@ function showTour(){if(S.mid!=null&&cur().m[S.mid].w!=null)slim(cur().m[S.mid].g
 function play(i){
   const t=cur(),x=t.m[i];
   const names=sides(t,i).map(p=>t.names[p]);
-  if(!x.game?.darts.length)x.game={first:x.game?.names.join()===names.join()?x.game.first:null,names,from:t.from,dbl:t.dbl,legs:t.legs,darts:[]};
+  if(!x.game?.darts.length)x.game={first:x.game?.names.join()===names.join()?x.game.first:null,names,from:t.from,dbl:t.dbl,legs:legsOf(t,i),darts:[]};
   S.mid=i;S.view='game';draw();scrollTo(0,0);
 }
 function openMatch(i){
-  sel=i;const t=cur(),x=t.m[i],[a,b]=sides(t,i).map(p=>t.names[p]),L=locked(t,i);
+  sel=i;const t=cur(),x=t.m[i],[a,b]=sides(t,i).map(p=>t.names[p]),L=locked(t,i),N=legsOf(t,i);
   const bt=(k,s,c='')=>`<button data-a="${k}" class="${c}">${esc(s)}</button>`;
   const res=x.w==null?null:compMatches(t,j=>j===i)[0];
-  popup(res?'Podsumowanie meczu':`${a} i ${b}`,!res?bt('play',x.game?.darts.length?'Dokończ mecz':'Graj na tarczy','main')+bt('0','Wpisz wygraną: '+a)+bt('1','Wpisz wygraną: '+b)+(t.legs>1?'<label for="lost">Ile legów wygrał przegrany</label><input id="lost" type="number" inputmode="numeric" min="0" max="'+(t.legs-1)+'" placeholder="0">':'')+(i<koStart(t)?'<label for="left">Ile punktów zostało przegranemu (do bilansu +/-, można pominąć)</label><input id="left" type="number" inputmode="numeric" min="0" placeholder="0">':'')
+  popup(res?'Podsumowanie meczu':`${a} i ${b}`,!res?`<p class="tip">Gra się do ${N} ${N===1?'wygranego lega':'wygranych legów'}.</p>`+bt('play',x.game?.darts.length?'Dokończ mecz':'Graj na tarczy','main')+bt('0','Wpisz wygraną: '+a)+bt('1','Wpisz wygraną: '+b)+(N>1?'<label for="lost">Ile legów wygrał przegrany</label><input id="lost" type="number" inputmode="numeric" min="0" max="'+(N-1)+'" placeholder="0">':'')+(i<koStart(t)?'<label for="left">Ile punktów zostało przegranemu (do bilansu +/-, można pominąć)</label><input id="left" type="number" inputmode="numeric" min="0" placeholder="0">':'')
     :summary(res)+(L?'<p class="tip" style="margin-top:12px">Kolejna runda już trwa, więc tego wyniku nie można zmienić.</p>':(res.game?bt('play','Otwórz mecz, żeby poprawić'):'')+bt('clear','Skasuj wynik')),doMatch);
   if(res)mountLegs($('da'),res);
 }
 function doMatch(a){
-  const t=cur(),x=t.m[sel],left=Math.max(0,Math.round(+$('left')?.value||0)),lost=Math.min(t.legs-1,Math.max(0,Math.round(+$('lost')?.value||0)));
+  const t=cur(),x=t.m[sel],N=legsOf(t,sel),left=Math.max(0,Math.round(+$('left')?.value||0)),lost=Math.min(N-1,Math.max(0,Math.round(+$('lost')?.value||0)));
   if(a==='play')return play(sel);
   const go=()=>{delete x.game;delete x.w;delete x.l;delete x.d;delete x.at;
-    if(a!=='clear'){x.w=sides(t,sel)[+a];x.l=a==='0'?[t.legs,lost]:[lost,t.legs];x.d=a==='0'?left:-left;x.at=Date.now()}
+    if(a!=='clear'){x.w=sides(t,sel)[+a];x.l=a==='0'?[N,lost]:[lost,N];x.d=a==='0'?left:-left;x.at=Date.now()}
     draw();toNext()};
   if(a==='clear'||x.game?.darts.length)sure('Na pewno?','Rzuty zapisane w tym meczu znikną.','Tak, zmień wynik',go);else go();
 }
@@ -1081,6 +1087,7 @@ function drawSetup(){
   if(bo){const [,av,t]=BOTS[c.lv-1];$('lvs').innerHTML=BOTS.map(([,a],i)=>`<button data-lv="${i+1}" aria-pressed="${c.lv===i+1}" aria-label="Poziom ${i+1}, średnia ${a}"><b>${i+1}</b>śr. ${a}</button>`).join('');$('lvt').textContent=`${t}. Średnio ${av} na trzy lotki, czyli zwykle około ${Math.round(1503/av)} lotek na leg 501.`}
   $('setupForm').hidden=!!of;$('offl').hidden=!of;
   if(of)$('offl').innerHTML=[...S.comps].reverse().map(t=>[t,nextIdx(t)]).filter(q=>q[1]>=0).map(([t,i])=>`<button class="c" data-id="${esc(t.id)}" data-i="${i}"><span>${esc(t.name)}</span><b>${esc(sides(t,i).map(p=>t.names[p]).join(' i '))}</b><em>${t.m[i].game?.darts.length?'Dokończ mecz':'Zagraj ten mecz'}</em></button>`).join('')+'<div class="pair"><button data-new="all">Nowa liga</button><button data-new="grp">Nowy turniej</button></div>';
+  const sp=T&&!lg&&!!c.ls;$('lsBox').hidden=!T||lg;$('lgAll').hidden=sp;$('lgSep').hidden=!sp;$('lgGBox').hidden=!g;$('lgFh').textContent=hasThird(c,n)?'Finał i mecz o 3. miejsce':'Finał';
   $('sh').textContent=!T?'Nowy mecz':lg?'Nowa liga':'Nowy turniej';
   $('grp').hidden=!g;$('thirdBox').hidden=!T||lg;$('roundsBox').hidden=!lg&&!g;$('kinds').hidden=!T;$('nameBox').hidden=!T;
   $('cname').placeholder=autoName();if($('cname').value!==c.cname)$('cname').value=c.cname;
@@ -1277,7 +1284,7 @@ const boot=d=>{
     if(S.game&&!S.game.id)S.game.id=uid();
   }
   S.sv={tab:'pl',sort:'avg',days:0,src:'of',...S.sv};S.fk=S.fk||(S.off?'of':'fr');delete S.off;S.cfg.lv=S.cfg.lv||4;S.cfg.bnames=S.cfg.bnames||[S.cfg.names[0]];
-  S.cfg.tnames=S.cfg.tnames||[...S.cfg.names];if(!S.cfg.rounds)S.cfg.rounds=1;
+  S.cfg.tnames=S.cfg.tnames||[...S.cfg.names];if(!S.cfg.rounds)S.cfg.rounds=1;S.cfg={ls:0,lgG:2,lgK:3,lgF:4,...S.cfg};
   if(S.mid!=null&&!cur()?.m[S.mid]?.game)S.mid=null;
   S.lang='en';if(S.caller==='pl')S.caller='en';
   draw();if(S.view==='tour')toNext();
