@@ -70,10 +70,14 @@ button:disabled{opacity:.45;cursor:default}
 #rbar i{display:block;height:100%;width:0;background:var(--green)}
 #rbar.talk i{background:var(--red)}
 #rgo{min-height:60px;font-size:20px}
-#rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
-#rlist button{padding:4px;font-size:15px}
-#rlist .wide{grid-column:span 2}
+#hear{max-width:620px;margin:auto;padding:28px 16px 40px;display:grid;gap:16px}
+#hear h1{font-size:44px}#hear p{margin:0}
+#hall{position:sticky;top:8px;min-height:56px}
+#rlist,#hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+#rlist button,#hlist button{padding:4px;font-size:15px}
+#rlist .wide,#hlist .wide{grid-column:span 2}
 #rlist .has{background:var(--green);color:#fff}
+#hlist .now{background:var(--red);color:#fff}
 #rlist .now{outline:3px solid var(--ink)}
 #bn{display:grid;gap:8px}
 #bn button{background:var(--ink);color:var(--bg);min-height:56px;font-size:18px;overflow-wrap:anywhere}
@@ -140,7 +144,7 @@ dialog button{display:block;width:100%;margin-top:8px;overflow-wrap:anywhere}
   <section><h2>Zakończenie</h2><div class="opts" data-k="dbl"></div></section>
   <section><h2>Wygrane legi do zwycięstwa</h2><div class="opts" data-k="legs"></div></section>
   <section><h2>Caller, czyli głos ogłaszający wynik</h2><div class="opts" id="callers"></div>
-    <div class="opts" style="margin-top:8px"><button id="ctest">Posłuchaj</button><button id="crec">Nagraj własnego</button></div></section>
+    <div class="opts" style="margin-top:8px"><button id="ctest">Odsłuchaj liczby</button><button id="crec">Nagraj własnego</button></div></section>
   <p id="note" role="status"></p>
   <button id="start" class="main">Zacznij mecz</button>
   <button id="backT" hidden>Wróć do turnieju</button>
@@ -166,6 +170,13 @@ dialog button{display:block;width:100%;margin-top:8px;overflow-wrap:anywhere}
   <div class="opts"><button id="rexp">Zapisz paczkę do pliku</button><button id="rimp">Wczytaj paczkę</button></div>
   <input id="rfile" type="file" accept=".json,application/json" hidden>
   <button id="rout">Wróć do ustawień</button>
+</main>
+<main id="hear" hidden>
+  <h1>Odsłuchaj callera</h1>
+  <p>Stuknij liczbę, żeby ją usłyszeć.</p>
+  <button id="hall" class="main">Odtwórz wszystkie po kolei</button>
+  <div id="hlist"></div>
+  <button id="hout">Wróć do ustawień</button>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><div id="da"></div><button id="dx">Zamknij</button></dialog>
 <main id="game" hidden>
@@ -380,8 +391,8 @@ function tourStats(t,ok){
 const statTable=(ps,dbl)=>`<table class="st"><thead><tr><th>Gracz</th><th>Średnia</th>${dbl?'<th>Podwójne</th>':''}<th>180</th><th>Najw. zak.</th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(p.name)}</td><td><b>${avg(p)}</b></td>${dbl?`<td>${p.att?`<b>${Math.round(p.hit/p.att*100)}%</b><small>${p.hit} z ${p.att}</small>`:'-'}</td>`:''}<td>${p.cnt?p.big:'-'}</td><td>${p.out||'-'}</td></tr>`).join('')}</tbody></table>`;
 
 // Caller: głos z urządzenia (en, pl) albo własne nagrania (own) z bazy w przeglądarce.
-const WORDS={en:{bust:'Bust',leg:'Game shot!',win:'Game shot, and the match!',req:'You require'},pl:{bust:'Fura',leg:'Leg!',win:'Koniec meczu!',req:'Zostało'}};
-const RECW={bust:'Fura / Bust',leg:'Game shot!',win:'Game shot and the match!',req:'You require / Zostało'};
+const WORDS={en:{bust:'Bust',leg:'Game shot!',win:'Game shot, and the match!',req:'You require'}};
+const RECW={bust:'Bust',leg:'Game shot!',win:'Game shot and the match!',req:'You require'};
 const TOPS=[];for(let i=0;i<=180;i++)if(![163,166,169,172,173,175,176,178,179].includes(i))TOPS.push(String(i));
 const KEYSR=['req','leg','win','bust',...TOPS];
 function enNum(n){
@@ -390,18 +401,18 @@ function enNum(n){
   if(n<100)return t[(n/10|0)-2]+(n%10?' '+a[n%10]:'');
   return'one hundred'+(n%100?' and '+enNum(n%100):'');
 }
-const spoken=(k,l,i)=>WORDS[l][k]||(l==='pl'?(k==='0'?'Zero':k):k==='0'&&!i?'No score':enNum(+k));
+const spoken=(k,l,i)=>WORDS[l][k]||(k==='0'&&!i?'No score':enNum(+k));
 let callId=0,playing=null;
 const clips=new Map(),pack=new Map();
 const unb64=t=>new Blob([Uint8Array.from(atob(t),c=>c.charCodeAt(0))]);
 // Wbudowany angielski caller. Uzupełnia też braki we własnych nagraniach.
 fetch('caller/en.json').then(r=>r.json()).then(o=>{for(const k in o.clips)pack.set(k,unb64(o.clips[k]))}).catch(()=>{});
-const voice=k=>S.caller==='own'&&clips.get(k)||(S.caller!=='pl'&&pack.get(k))||null;
+const voice=k=>S.caller==='own'&&clips.get(k)||pack.get(k)||null;
 function hush(){callId++;try{speechSynthesis.cancel()}catch{}try{playing?.stop()}catch{}playing=null}
 function tts(text,l){
   return new Promise(done=>{
     if(!window.speechSynthesis)return done();
-    const u=new SpeechSynthesisUtterance(text),vs=speechSynthesis.getVoices(),L=l==='pl'?'pl-PL':'en-GB';
+    const u=new SpeechSynthesisUtterance(text),vs=speechSynthesis.getVoices(),L='en-GB';
     u.lang=L;u.voice=vs.find(v=>v.lang.replace('_','-')===L)||vs.find(v=>v.lang.startsWith(l))||null;
     u.pitch=.9;u.onend=u.onerror=done;setTimeout(done,5000);speechSynthesis.speak(u);
   });
@@ -470,6 +481,21 @@ function wav(x,rate){
   const fade=Math.min(200,n/4|0);
   for(let i=0;i<n;i++)d.setInt16(44+i*2,o[i]/top*.92*32767*Math.min(1,i/fade,(n-1-i)/fade),true);
   return new Blob([d],{type:'audio/wav'});
+}
+// Odsłuch callera: jedna liczba albo wszystkie po kolei.
+let run=false;
+function drawHear(){$('hlist').innerHTML=KEYSR.map((k,i)=>`<button data-h="${i}" class="${WORDS.en[k]?'wide':''}">${WORDS.en[k]?{req:'Require',leg:'Leg',win:'Mecz',bust:'Fura'}[k]:k}</button>`).join('');runLabel()}
+function runLabel(){$('hall').textContent=run?'Zatrzymaj':'Odtwórz wszystkie po kolei'}
+function quiet(){run=false;hush();$('hlist').querySelector('.now')?.classList.remove('now');runLabel()}
+async function hear(from,all){
+  quiet();run=all;runLabel();const id=callId;audio();
+  for(let i=from;i<(all?KEYSR.length:from+1);i++){
+    const b=$('hlist').children[i],k=KEYSR[i];b.classList.add('now');if(all)b.scrollIntoView({block:'nearest'});
+    try{await(voice(k)?clip(voice(k)):tts(spoken(k,'en',0),'en'))}catch{}
+    if(id!==callId)return;
+    b.classList.remove('now');
+  }
+  run=false;runLabel();
 }
 let at=0,mic=null;
 const recWord=k=>RECW[k]||(k==='0'?'0 / No score':k);
@@ -611,7 +637,7 @@ function drawSetup(){
   $('backT').hidden=!S.t;
   document.querySelectorAll('.opts[data-k]').forEach(o=>o.innerHTML=OPTS[o.dataset.k].map(([v,t],i)=>`<button data-o="${i}" aria-pressed="${c[o.dataset.k]===v}">${t}</button>`).join(''));
   $('back').hidden=!S.game;
-  $('callers').innerHTML=[['en','Angielski'],['pl','Polski'],['own','Własny'],['off','Brak']].map(([v,t])=>`<button data-c="${v}" aria-pressed="${S.caller===v}">${t}</button>`).join('');
+  $('callers').innerHTML=[['en','Angielski'],['own','Własny'],['off','Brak']].map(([v,t])=>`<button data-c="${v}" aria-pressed="${S.caller===v}">${t}</button>`).join('');
 }
 function drawGame(){
   const g=G(),st=replay(g),x=S.mid==null?null:S.t.m[S.mid],L=x&&locked(S.t,S.mid);
@@ -637,8 +663,8 @@ function drawGame(){
 }
 function draw(){
   $('setup').hidden=S.view!=='setup';$('game').hidden=S.view!=='game';
-  $('tour').hidden=S.view!=='tour';$('rec').hidden=S.view!=='rec';
-  S.view==='game'?drawGame():S.view==='tour'?drawTour():S.view==='rec'?drawRec():drawSetup();
+  $('tour').hidden=S.view!=='tour';$('rec').hidden=S.view!=='rec';$('hear').hidden=S.view!=='hear';
+  S.view==='game'?drawGame():S.view==='tour'?drawTour():S.view==='rec'?drawRec():S.view==='hear'?drawHear():drawSetup();
   save();
 }
 function thrown(d){const g=G();if(replay(g).win)return;g.darts.push(d);const st=replay(g);hush();sound(d[0],st.ev);callThrow(st,g);draw()}
@@ -666,7 +692,10 @@ $('next').onclick=()=>play(+$('next').dataset.i);
 $('table').onclick=$('rounds').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openMatch(+b.dataset.i)};
 $('callers').onclick=e=>{const c=e.target.dataset.c;if(!c)return;S.caller=c;if(WORDS[c])S.lang=c;draw();demo()};
 const demo=()=>{const k=S.snd;S.snd=true;call(['180','req','40']);S.snd=k};
-$('ctest').onclick=demo;
+$('ctest').onclick=()=>{hush();S.view='hear';draw();scrollTo(0,0)};
+$('hlist').onclick=e=>{const i=e.target.dataset.h;if(i!=null)hear(+i,false)};
+$('hall').onclick=()=>run?quiet():hear(0,true);
+$('hout').onclick=()=>{quiet();S.view='setup';draw();scrollTo(0,0)};
 $('crec').onclick=()=>{S.view='rec';at=Math.max(0,KEYSR.findIndex(k=>!clips.has(k)));draw();scrollTo(0,0)};
 $('rgo').onclick=()=>{if(mic){stopRec();drawRec()}else startRec()};
 $('rback').onclick=()=>{at=Math.max(0,at-1);mic?.cut.reset();drawRec()};
@@ -725,6 +754,7 @@ hot?.snapshot?.(()=>S);
 const boot=d=>{
   if(!d?.cfg){try{d=JSON.parse(localStorage.getItem(KEY))}catch{}}
   if(d?.cfg)S={...S,...d,cfg:{...S.cfg,...d.cfg}};
+  S.lang='en';if(S.caller==='pl')S.caller='en';
   draw();if(S.view==='tour')toNext();
 };
 loadClips();
