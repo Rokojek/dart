@@ -1,6 +1,6 @@
 /* Apka otwiera się od razu z pamięci (także offline), a nowa wersja pobiera się w tle
    i pokazuje przy następnym otwarciu. */
-const PREFIX = 'dart-', CACHE = PREFIX + '2';
+const PREFIX = 'dart-', CACHE = PREFIX + '3';
 const FILES = ['./', 'caller/en.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-180.png'];
 const FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 self.addEventListener('install', e => {
