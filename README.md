@@ -7,3 +7,6 @@ Apka: https://rokojek.github.io/dart/
 
 Na telefonie: menu przeglądarki, potem „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”. Działa też bez internetu.
 Wyniki zapisują się tylko w przeglądarce danego urządzenia.
+
+Caller ogłasza wynik głosem urządzenia (angielski, polski) albo własnymi nagraniami, które robi się w apce.
+Nagrania zostają w przeglądarce, można je zapisać do pliku i wczytać na innym telefonie.
