@@ -15,7 +15,9 @@ self.addEventListener('fetch', e => {
   const key = r.mode === 'navigate' ? './' : r;
   const fresh = caches.open(CACHE).then(async c => {
     const res = await fetch(r.mode === 'navigate' ? new Request('./', { cache: 'no-cache' }) : r);
+    const old = key === './' && res.ok ? await c.match(key) : null, was = old && await old.text();
     if (res.ok || res.type === 'opaque') await c.put(key, res.clone());
+    if (was && was !== await res.clone().text()) for (const w of await self.clients.matchAll()) w.postMessage('nowa');
     return res;
   });
   e.waitUntil(fresh.catch(() => {}));
