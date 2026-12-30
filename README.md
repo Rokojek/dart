@@ -1,12 +1,13 @@
 # Licznik darta
 
-Licznik punktów do darta (301, 501, 701) i turnieje: grupy z fazą pucharową, puchar albo liga.
+Licznik punktów do darta (301, 501, 701), ligi z rewanżami, turnieje (grupy i puchar, sam puchar),
+zapisana historia i statystyki zawodników.
 Stukasz w tarczę tam, gdzie wbiła się lotka, resztę liczy apka.
 
 Apka: https://rokojek.github.io/dart/
 
 Na telefonie: menu przeglądarki, potem „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”. Działa też bez internetu.
-Wyniki zapisują się tylko w przeglądarce danego urządzenia.
+Wyniki zapisują się tylko w przeglądarce danego urządzenia. Kopię można zapisać do pliku i wczytać gdzie indziej (Ustawienia).
 
 Angielski caller to głos AI (Gemini TTS), plik `caller/en.json`. Można też użyć własnych nagrań, które robi się w apce.
 Nagrania zostają w przeglądarce, można je zapisać do pliku i wczytać na innym telefonie.

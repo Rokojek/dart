@@ -3,175 +3,246 @@
 <head>
 <meta charset="utf-8">
 <title>Licznik darta</title>
-<meta name="claude:search" content="Licznik punktów do darta dla 1 do 8 graczy oraz turnieje do 32 osób: losowanie par, grupy z tabelą i fazą pucharową, sama drabinka albo liga każdy z każdym. Stukasz w rysunek tarczy tam, gdzie wbiła się lotka, a strona odejmuje punkty od 301, 501 lub 701, pilnuje fury, podpowiada zakończenia, liczy legi, średnie i skuteczność podwójnych, gra dźwięki i ogłasza wynik głosem callera, także własnym, nagranym w apce. Żółte tło, czarna tarcza. Darts scorer, scoreboard, X01 counter, tournament bracket.">
+<meta name="claude:search" content="Licznik punktów do darta dla 1 do 8 graczy, ligi z rewanżami i turnieje do 32 osób z zapisaną historią. Stukasz w tarczę tam, gdzie wbiła się lotka, a apka odejmuje punkty od 301, 501 lub 701, podpowiada zakończenia i ogłasza wynik głosem callera. Podsumowania meczów i statystyki zawodników: średnie, legi, podwójne, 180. Ciemne tło, żółty aktywny gracz. Darts scorer, X01, league, tournament bracket.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
-<meta name="theme-color" content="#f7c42e">
+<meta name="theme-color" content="#13161b">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7c42e;--ink:#17130c;--pale:#fff3cd;--red:#c9202c;--green:#0b7a4b}
+:root{--bg:#13161b;--card:#1f242c;--line:#343b46;--ink:#f6f3ea;--dim:#a9b0bb;--y:#f7c42e;--dark:#15130c;--red:#d92b38;--green:#12935c;--num:"Barlow Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Barlow,system-ui,sans-serif;color-scheme:light;overflow-x:clip}
+html{scrollbar-color:var(--line) var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Barlow,system-ui,sans-serif;color-scheme:dark;overflow-x:clip}
 [hidden]{display:none!important}
-h1,h2,b.n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1;margin:0}
-button,input{font:700 16px/1.2 Barlow,system-ui,sans-serif;color:inherit;border:0;border-radius:10px;min-height:46px;padding:8px 14px}
-button{background:var(--pale);cursor:pointer;touch-action:manipulation}
-button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.main{background:var(--ink);color:var(--bg)}
-
-#setup{max-width:520px;margin:auto;padding:28px 16px 40px;display:grid;gap:22px}
-#setup h1{font-size:48px}
-#setup h2{font-size:22px;margin-bottom:8px}
+h1,h2{font-family:var(--num);font-weight:800;line-height:1.05;margin:0;overflow-wrap:anywhere}
+h1{font-size:46px}h2{font-size:26px}
+p{margin:0}
+button,input{font:700 16px/1.2 Barlow,system-ui,sans-serif;color:inherit;border:0;border-radius:14px;min-height:50px;padding:8px 16px}
+button{background:var(--card);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.4;cursor:default}
+input{background:var(--card);width:100%}
+input::placeholder{color:var(--dim)}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.main{background:var(--y);color:var(--dark);min-height:64px;font-size:20px;overflow-wrap:anywhere}
+.tip{color:var(--dim);font-size:14px}
+.page{max-width:680px;margin:auto;padding:24px 16px 112px;display:grid;gap:24px;align-content:start}
+.page section>h2{margin-bottom:10px}
 .row{display:flex;gap:8px;margin-bottom:8px}
-.row input,.opts button{flex:1}
-.row input{background:var(--pale)}
-.opts{display:flex;gap:8px}
-.opts [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#start{min-height:60px;font-size:20px}
+.row input{flex:1}
+.opts{display:flex;gap:4px;background:var(--card);border-radius:14px;padding:4px}
+.opts button{flex:1;padding-inline:6px;background:none;color:var(--dim);border-radius:10px;min-height:46px}
+.opts [aria-pressed=true]{background:var(--y);color:var(--dark)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.big button{font:800 30px/1 var(--num);min-height:60px}
 
-#game{min-height:100%;max-width:1100px;margin:auto;padding:12px 16px 16px;display:grid;gap:10px;align-content:start}
-#players{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.p{background:var(--pale);border-radius:12px;padding:8px 12px}
-.p.on{background:var(--ink);color:var(--bg)}
-.p .t{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+nav{position:fixed;z-index:5;inset:auto 0 0;display:flex;justify-content:center;background:#1a1e25;border-top:1px solid var(--line);padding:6px 8px max(6px,env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:150px;background:none;color:var(--dim);display:grid;justify-items:center;gap:3px;font-size:13px;padding:6px 2px;min-height:54px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:var(--y)}
+
+#game{min-height:100%;max-width:1240px;margin:auto;padding:10px 12px 12px;display:grid;gap:10px;align-content:start}
+#players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.p{background:var(--card);border-radius:18px;padding:10px 14px}
+.p.on{background:var(--y);color:var(--dark)}
+.p .t{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:17px}
 .p .t span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.p b.n{display:block;font-size:52px}
-.many .p b.n{font-size:34px}
-.p small{font-size:13px;display:block}
-#msg{text-align:center;font-weight:700;min-height:24px}
+.p b{display:block;font:800 clamp(84px,28vw,120px)/.92 var(--num)}
+.p small{font-size:15px;display:flex;justify-content:space-between;gap:6px;white-space:nowrap;opacity:.8}
+.many{display:flex!important;flex-wrap:wrap}
+.many .p{flex:1 1 96px}
+.many .p{padding:8px 12px}
+.many .p b{font-size:44px}
+.many .p small span+span{display:none}
+.many .on{flex-basis:100%;order:-1}
+.many .on b{font-size:clamp(84px,28vw,120px)}
+.one{grid-template-columns:1fr!important}
+#msg{text-align:center;font-weight:700;font-size:18px;min-height:26px}
+#msg b{color:var(--y);font:800 26px/1 var(--num)}
 #darts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
-#darts div{border:2px solid var(--ink);border-radius:10px;padding:5px 2px;font:800 24px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;min-height:42px}
-#darts div:last-child{background:var(--ink);color:var(--bg)}
-#board{display:block;width:100%;max-width:min(560px,68vh);margin:auto;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+#darts div{background:var(--card);border-radius:12px;padding:6px 2px;font:800 34px/1.1 var(--num);min-height:50px}
+#darts .ghost{color:var(--dim);background:none;border:2px dashed var(--line);padding:4px 2px}
+#darts div:last-child{background:var(--ink);color:var(--dark)}
+#board{display:block;width:100%;max-width:max(280px,min(600px,calc(100dvh - 372px)));margin:auto;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
 #board [data-n]{cursor:pointer}
-#board [data-n]:hover{filter:brightness(1.25)}
+#board [data-n]:hover{filter:brightness(1.2)}
 #board [data-n]:focus-visible{outline:none;stroke:#fff;stroke-width:4}
-#board text,#bb>text{fill:#fff3cd;font:800 24px "Barlow Condensed","Arial Narrow",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.acts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-#win{background:var(--red);color:#fff;border-radius:12px;padding:20px;text-align:center}
-#win h2{font-size:40px;overflow-wrap:anywhere}
-#win table{color:var(--ink);margin-top:14px}
-#bull{background:var(--pale);border-radius:12px;padding:20px}
-#bull h2,#tstats h2{font-size:28px}
-#bull p{margin:8px 0 12px}
-#callers button{padding-inline:4px}
-#bb{display:block;width:100%;max-width:min(560px,62vh);margin:0 auto 12px;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#bpins text{fill:#17130c;font:800 20px "Barlow Condensed","Arial Narrow",sans-serif;text-anchor:middle;dominant-baseline:central}
-#bgo{width:100%;min-height:60px;font-size:20px}
-#rec{max-width:620px;margin:auto;padding:28px 16px 40px;display:grid;gap:16px}
-#rec h1{font-size:44px}#rec p{margin:0}
-#rnow{background:var(--pale);border-radius:12px;padding:20px;text-align:center;display:grid;gap:10px}
-#rword{font:800 64px/1 "Barlow Condensed","Arial Narrow",sans-serif;overflow-wrap:anywhere}
-#rbar{height:12px;border-radius:6px;background:#17130c22;overflow:hidden}
-#rbar i{display:block;height:100%;width:0;background:var(--green)}
-#rbar.talk i{background:var(--red)}
-#rgo{min-height:60px;font-size:20px}
-#hear{max-width:620px;margin:auto;padding:28px 16px 40px;display:grid;gap:16px}
-#hear h1{font-size:44px}#hear p{margin:0}
-#hall{position:sticky;top:8px;min-height:56px}
-#rlist,#hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
-#rlist button,#hlist button{padding:4px;font-size:15px}
-#rlist .wide,#hlist .wide{grid-column:span 2}
-#rlist .has{background:var(--green);color:#fff}
-#hlist .now{background:var(--red);color:#fff}
-#rlist .now{outline:3px solid var(--ink)}
-#bn{display:grid;gap:8px}
-#bn button{background:var(--ink);color:var(--bg);min-height:56px;font-size:18px;overflow-wrap:anywhere}
-#tstats{display:grid;gap:10px}
-.st td:first-child,.st th:first-child{text-align:left;overflow-wrap:anywhere}
-.st th:nth-child(2),.st td:nth-child(2){text-align:center}
-.st small{display:block}
-#win button{color:var(--ink);margin-top:14px}
-#note{margin:0;font-weight:700}
-#tour{padding:28px 16px 40px;max-width:1240px;margin:auto;display:grid;gap:18px}
-#tour h1{font-size:44px}
-#champ{background:var(--red);color:#fff;border-radius:12px;padding:20px;font-size:40px;text-align:center;overflow-wrap:anywhere}
-#champ small{display:block;font-size:20px;margin-top:6px}
-#next{min-height:60px;font-size:20px;overflow-wrap:anywhere}
+#board text,#bb>text{fill:#f6f3ea;font:800 26px var(--num);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.acts{align-self:start;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.acts button{padding-inline:4px;min-height:54px}
+#miss{font-size:17px;min-height:54px}
+#bull{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:12px}
+#bull h2{font-size:32px}
+#bb{display:block;width:100%;max-width:min(560px,60vh);margin:0 auto;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#bpins text{fill:#17130c;font:800 20px var(--num);text-anchor:middle;dominant-baseline:central}
+#bn{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+#bn button{background:var(--line);overflow-wrap:anywhere}
+#win{display:grid;gap:16px}
+#who{background:var(--y);color:var(--dark);border-radius:18px;padding:22px 16px;font-size:46px;text-align:center}
+
+.duel{background:var(--card);border-radius:18px;padding:16px}
+.duel>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);align-items:center;text-align:center;padding:8px 0;border-top:1px solid var(--line)}
+.duel>div:first-child{border:0;padding-top:0}
+.duel span{color:var(--dim);font-size:15px;line-height:1.2}
+.duel b{font:800 34px/1 var(--num)}
+.duel b small,.st small{display:block;font:500 13px/1.3 Barlow,sans-serif;color:var(--dim)}
+.duel .best{color:var(--y)}
+.duel .nm b{font-size:24px;overflow-wrap:anywhere}
+.duel .sc b{font-size:84px;line-height:.9}
+
+.scroll{overflow-x:auto;border-radius:16px}
+table{border-collapse:collapse;width:100%;background:var(--card)}
+th,td{padding:11px 5px;text-align:center}
+td{font:600 20px/1.1 var(--num)}
+th{color:var(--dim);font-size:13px;font-weight:700}
+tr+tr td,tbody tr td{border-top:1px solid var(--line)}
+.nm{text-align:left;overflow-wrap:anywhere}
+td.nm{font:700 16px/1.2 Barlow,sans-serif}
+td .hi,td.hi{color:var(--y);font-weight:800}
+.up td:first-child{box-shadow:inset 5px 0 var(--green)}
+tr[data-p]{cursor:pointer}
+tr[data-p]:hover{background:#2a303a}
+
+#tour{max-width:1240px}
+#tinfo{margin-top:6px}
+#champ{background:var(--y);color:var(--dark);border-radius:18px;padding:22px 16px;font:800 44px/1.05 var(--num);text-align:center;overflow-wrap:anywhere}
+#champ small{display:block;font-size:22px;margin-top:8px}
 #rounds{display:grid;gap:18px}
-#rounds h2{font-size:22px;margin-bottom:8px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
 #rounds.cup{display:flex;gap:16px;overflow-x:auto;padding:4px 4px 12px}
-.cup section{flex:1 0 200px;display:flex;flex-direction:column}
-.cup .list+h2{margin-top:16px}
+.cup section{flex:1 0 210px;display:flex;flex-direction:column}
+.cup .list+h2{margin-top:18px}
 .cup .list{flex:1;display:flex;flex-direction:column;justify-content:space-around}
 #table{display:grid;gap:24px}
 #table section{display:grid;gap:10px;align-content:start}
-#table h2,#ko{font-size:28px}
-#table p,#tour .tip{margin:0;font-size:14px}
-.up td{background:#ffd95e;font-weight:700}
-#left{display:block;width:100%;background:var(--pale);margin-top:4px}
-#da label{display:block;margin-top:14px;font-size:14px}
-.m{display:block;width:100%;text-align:left;padding:8px 12px}
-.m:disabled{opacity:1}
-.m span{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-weight:500}
-.m i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+summary{font:800 22px/1.2 var(--num);padding:10px 0;cursor:pointer}
+summary small{font:500 14px Barlow,sans-serif;color:var(--dim);margin-left:8px}
+.m{display:block;width:100%;text-align:left;padding:9px 14px}
+.m:disabled{opacity:1;background:none;border:2px dashed var(--line)}
+.m span{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:500}
+.m i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 0}
+.m b{font:800 26px/1 var(--num)}
 .m .w{font-weight:700}
-.m .w b{color:var(--red)}
-.m .x{opacity:.65}
-.m.go{background:var(--ink);color:var(--bg)}
-table{border-collapse:collapse;width:100%;background:var(--pale);border-radius:12px;overflow:hidden}
-th,td{padding:9px 6px;text-align:center}
-th{background:var(--ink);color:var(--bg)}
-th:nth-child(2),td:nth-child(2){text-align:left;overflow-wrap:anywhere}
-tr+tr td{border-top:1px solid #17130c33}
-dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(420px,calc(100% - 32px))}
-dialog::backdrop{background:#17130cb0}
-dialog h2{font-size:30px;margin-bottom:14px;overflow-wrap:anywhere}
+.m .w b{color:var(--y)}
+.m .x{color:var(--dim)}
+.m small{display:block;color:var(--dim);font-weight:500;font-size:13px;margin-top:2px}
+.m.go{box-shadow:inset 0 0 0 3px var(--y)}
+.c{display:grid;gap:6px;width:100%;text-align:left;padding:16px}
+.c b{font:800 28px/1.05 var(--num);overflow-wrap:anywhere}
+.c span{color:var(--dim);font-weight:500;font-size:15px}
+.c em{font-style:normal;color:var(--y);font-weight:700}
+.c i{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.c i u{display:block;height:100%;background:var(--y)}
+.stack8{display:grid;gap:8px}
+.empty{background:var(--card);border-radius:18px;padding:28px 20px;text-align:center;color:var(--dim)}
+
+dialog{border:0;border-radius:22px;background:#191d24;color:var(--ink);padding:20px;width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 32px)}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:32px;margin-bottom:14px}
 dialog button{display:block;width:100%;margin-top:8px;overflow-wrap:anywhere}
+dialog .duel{padding:14px 10px}
+#da label{display:block;margin-top:14px;font-size:14px;color:var(--dim)}
+#da input{margin-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles div{background:var(--card);border-radius:14px;padding:12px 6px;text-align:center}
+.tiles b{display:block;font:800 36px/1 var(--num)}
+.tiles div:first-child b{color:var(--y)}
+.tiles span{display:block;font-size:13px;line-height:1.2;color:var(--dim);margin-top:5px}
+
+#rnow{background:var(--card);border-radius:18px;padding:20px;text-align:center;display:grid;gap:10px}
+#rword{font:800 72px/1 var(--num);overflow-wrap:anywhere}
+#rbar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+#rbar i{display:block;height:100%;width:0;background:var(--green)}
+#rbar.talk i{background:var(--red)}
+#hall{position:sticky;top:8px}
+#rlist,#hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px}
+#rlist button,#hlist button{padding:4px;font:800 22px/1 var(--num)}
+#rlist .wide,#hlist .wide{grid-column:span 2}
+#rlist .has{background:var(--green)}
+#hlist .now{background:var(--y);color:var(--dark)}
+#rlist .now{outline:3px solid var(--y)}
 @media(min-width:800px){
+ nav{position:sticky;inset:0 0 auto;border:0;border-bottom:1px solid var(--line)}
+ .page{padding-block:36px 56px}
  #table.two{grid-template-columns:repeat(2,minmax(0,1fr))}
- #game{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px 28px;padding-top:28px;grid-template-rows:auto auto auto auto 1fr}
+ #game{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px 32px;padding:28px;grid-template-rows:auto auto auto 1fr}
  #game>*{grid-column:1}
- #board{grid-column:2;grid-row:1/6;max-width:min(620px,92vh);align-self:start}
- .p b.n{font-size:76px}
+ #board{grid-column:2;grid-row:1/5;max-width:min(680px,92vh);align-self:start}
+ #game.solo{grid-template-columns:minmax(0,720px);justify-content:center}
+ .p b,.many .on b{font-size:clamp(110px,12vw,176px)}
+ .p .t{font-size:20px}
+ #darts div{font-size:44px;min-height:64px}
+ #msg{font-size:20px}#msg b{font-size:34px}
 }
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 </head>
 <body>
-<main id="setup">
-  <h1>Licznik darta</h1>
-  <section><h2>Tryb</h2><div class="opts" data-k="mode"></div></section>
-  <section id="kinds"><h2>Format turnieju</h2><div class="opts" data-k="kind"></div></section>
+<nav id="nav" aria-label="Główne menu">
+  <button data-v="setup"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/></svg>Graj</button>
+  <button data-v="comps"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.4 5M17 6h3c0 3-1 5-3.4 5M12 14v4M8 20h8"/></svg>Rozgrywki</button>
+  <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Statystyki</button>
+  <button data-v="opts"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Ustawienia</button>
+</nav>
+<main id="setup" class="page" hidden>
+  <h1 id="sh">Nowy mecz</h1>
+  <button id="back" class="main" hidden>Wróć do trwającego meczu</button>
+  <section id="kinds"><h2>Format</h2><div class="opts" data-k="kind"></div></section>
+  <section id="nameBox"><h2>Nazwa</h2><input id="cname" maxlength="30" aria-label="Nazwa rozgrywek"></section>
+  <section id="roundsBox"><h2>Mecze każdej pary</h2><div class="opts" data-k="rounds"></div></section>
   <section id="grp"><h2>Liczba grup</h2><div class="opts" data-k="groups"></div><h2 style="margin-top:22px">Ile osób wychodzi z grupy</h2><div class="opts" data-k="adv"></div></section>
   <section id="thirdBox"><h2>Mecz o 3. miejsce</h2><div class="opts" data-k="third"></div></section>
   <section><h2>Gracze</h2><div id="names"></div><button id="add">Dodaj gracza</button></section>
-  <section><h2>Punkty na start</h2><div class="opts" data-k="from"></div></section>
+  <section class="big"><h2>Punkty na start</h2><div class="opts" data-k="from"></div></section>
+  <section class="big"><h2>Wygrane legi do zwycięstwa</h2><div class="opts" data-k="legs"></div></section>
   <section><h2>Zakończenie</h2><div class="opts" data-k="dbl"></div></section>
-  <section><h2>Wygrane legi do zwycięstwa</h2><div class="opts" data-k="legs"></div></section>
-  <section><h2>Caller, czyli głos ogłaszający wynik</h2><div class="opts" id="callers"></div>
-    <div class="opts" style="margin-top:8px"><button id="ctest">Odsłuchaj liczby</button><button id="crec">Nagraj własnego</button></div></section>
   <p id="note" role="status"></p>
-  <button id="start" class="main">Zacznij mecz</button>
-  <button id="backT" hidden>Wróć do turnieju</button>
-  <button id="back" hidden>Wróć do trwającego meczu</button>
+  <button id="start" class="main"></button>
 </main>
-<main id="tour" hidden>
-  <h1>Turniej</h1>
+<main id="comps" class="page" hidden>
+  <h1>Ligi i turnieje</h1>
+  <div class="pair"><button id="newL" class="main">Nowa liga</button><button id="newT" class="main">Nowy turniej</button></div>
+  <div id="clist" class="stack8"></div>
+</main>
+<main id="tour" class="page" hidden>
+  <div><h1 id="tname"></h1><p id="tinfo" class="tip"></p></div>
   <div id="champ" role="status" hidden></div>
   <button id="next" class="main"></button>
-  <section id="tstats" hidden></section>
   <div id="table"></div>
   <div id="rounds"></div>
-  <div class="opts" style="order:2"><button id="redraw">Losuj od nowa</button><button id="tmenu">Ustawienia i nowa gra</button></div>
+  <section id="tstats" hidden style="order:2"></section>
+  <div class="pair" style="order:3"><button id="redraw">Losuj od nowa</button><button id="tdel">Usuń rozgrywki</button></div>
 </main>
-<main id="rec" hidden>
+<main id="stats" class="page" hidden>
+  <h1>Statystyki</h1>
+  <section><h2>Zawodnicy</h2><div id="plist"></div></section>
+  <section><h2>Ostatnie mecze</h2><div id="hist" class="stack8"></div></section>
+</main>
+<main id="opts" class="page" hidden>
+  <h1>Ustawienia</h1>
+  <section><h2>Caller, głos ogłaszający wynik</h2><div class="opts" id="callers"></div>
+    <div class="pair" style="margin-top:8px"><button id="ctest">Odsłuchaj liczby</button><button id="crec">Nagraj własnego</button></div></section>
+  <section><h2>Dźwięki i caller</h2><div class="opts" id="snds"></div></section>
+  <section><h2>Kopia wyników</h2><p class="tip" style="margin-bottom:10px">Ligi, turnieje i statystyki są zapisane tylko w tej przeglądarce. Kopia pozwala przenieść je na inny telefon.</p>
+    <div class="pair"><button id="bexp">Zapisz kopię</button><button id="bimp">Wczytaj kopię</button></div><p id="bmsg" role="status" style="margin-top:8px"></p>
+    <input id="bfile" type="file" accept=".json,application/json" hidden></section>
+</main>
+<main id="rec" class="page" hidden>
   <h1>Twój caller</h1>
   <p id="rhelp">Włącz nagrywanie i mów to, co widzisz. Po chwili ciszy apka sama zapisze nagranie i pokaże następne. Czego nie nagrasz, powie wbudowany angielski caller.</p>
   <div id="rnow"><b id="rword"></b><span id="rstate" role="status"></span><div id="rbar"><i></i></div></div>
   <button id="rgo" class="main">Nagrywaj</button>
-  <div class="opts"><button id="rback">Powtórz poprzednie</button><button id="rskip">Pomiń</button></div>
+  <div class="pair"><button id="rback">Powtórz poprzednie</button><button id="rskip">Pomiń</button></div>
   <h2 id="rcount"></h2>
   <div id="rlist"></div>
-  <div class="opts"><button id="rexp">Zapisz paczkę do pliku</button><button id="rimp">Wczytaj paczkę</button></div>
+  <div class="pair"><button id="rexp">Zapisz paczkę do pliku</button><button id="rimp">Wczytaj paczkę</button></div>
   <input id="rfile" type="file" accept=".json,application/json" hidden>
   <button id="rout">Wróć do ustawień</button>
 </main>
-<main id="hear" hidden>
+<main id="hear" class="page" hidden>
   <h1>Odsłuchaj callera</h1>
   <p>Stuknij liczbę, żeby ją usłyszeć.</p>
   <button id="hall" class="main">Odtwórz wszystkie po kolei</button>
@@ -183,29 +254,29 @@ dialog button{display:block;width:100%;margin-top:8px;overflow-wrap:anywhere}
   <div id="players"></div>
   <div id="msg" role="status"></div>
   <div id="darts"></div>
-  <div id="win" hidden><h2 id="who"></h2><div id="mstats"></div><button id="again">Rewanż</button></div>
+  <div id="win" hidden><h2 id="who"></h2><div id="mstats"></div><button id="again" class="main">Rewanż</button></div>
   <div id="bull" hidden><h2>Rzut na bulla</h2><p id="bt" role="status"></p>
     <svg id="bb" viewBox="-250 -250 500 500" role="img" aria-label="Tarcza, stuknij miejsce lotki"></svg>
     <button id="bgo" class="main" hidden>Zaczynamy</button>
-    <p id="bh">Możesz też od razu wskazać, kto zaczyna:</p><div id="bn"></div></div>
+    <p id="bh" class="tip">Możesz też od razu wskazać, kto zaczyna:</p><div id="bn"></div></div>
   <svg id="board" viewBox="-250 -250 500 500" role="group" aria-label="Tarcza, stuknij pole trafione lotką"></svg>
-  <div class="acts"><button id="undo">Cofnij</button><button id="miss" class="main">Pudło</button><button id="menu">Nowa gra</button><button id="snd"></button></div>
+  <div class="acts"><button id="undo">Cofnij</button><button id="miss" class="main">Pudło</button><button id="snd"></button><button id="menu">Wyjdź</button></div>
 </main>
 <script>
 {
 const $=i=>document.getElementById(i), KEY='licznik-darta';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
-const OPTS={mode:[['match','Jeden mecz'],['tour','Turniej']],kind:[['grp','Grupy i puchar'],['cup','Puchar'],['all','Każdy z każdym']],groups:[[2,'2'],[4,'4']],adv:[[1,'1'],[2,'2']],third:[[true,'Tak'],[false,'Nie']],from:[[301,'301'],[501,'501'],[701,'701']],dbl:[[true,'Podwójną'],[false,'Dowolnym polem']],legs:[[1,'1'],[2,'2'],[3,'3'],[5,'5']]};
+const OPTS={kind:[['grp','Grupy i puchar'],['cup','Puchar'],['all','Liga']],rounds:[[1,'Jeden'],[2,'Mecz i rewanż']],groups:[[2,'2'],[4,'4']],adv:[[1,'1'],[2,'2']],third:[[true,'Tak'],[false,'Nie']],from:[[301,'301'],[501,'501'],[701,'701']],dbl:[[true,'Podwójną'],[false,'Dowolnym polem']],legs:[[1,'1'],[2,'2'],[3,'3'],[5,'5']]};
 // cfg: ustawienia nowej gry, game: trwający mecz (ustawienia + lista rzutów [pole, mnożnik, x, y])
-let S={cfg:{names:['Gracz 1','Gracz 2'],from:501,dbl:true,legs:1,mode:'match',kind:'grp',groups:2,adv:2,third:true},game:null,t:null,mid:null,view:'setup',caller:'en',lang:'en'};
+let S={cfg:{names:['Gracz 1','Gracz 2'],from:501,dbl:true,legs:1,mode:'match',kind:'grp',groups:2,adv:2,third:true,rounds:1,cname:''},game:null,comps:[],cid:null,hist:[],mid:null,view:'setup',caller:'en',lang:'en'};
 
 const label=([n,m])=>!n?'0':n===25?(m===2?'Bull':'25'):['','','D','T'][m]+n;
 const pts=d=>d[0]*d[1];
 
 // Cały stan meczu wynika z listy rzutów, więc cofanie to usunięcie ostatniego.
 function replay(g){
-  const ps=g.names.map(name=>({name,left:g.from,legs:0,bal:0,sum:0,cnt:0,att:0,hit:0,big:0,out:0,last:null}));
+  const ps=g.names.map(name=>({name,left:g.from,legs:0,bal:0,sum:0,cnt:0,att:0,hit:0,big:0,c140:0,c100:0,f9s:0,f9c:0,ld:0,fast:0,out:0,last:null}));
   const st={ps,cur:0,visit:[],prev:[],msg:'',win:null,ev:''};
   let first=g.first||0, begin=g.from;
   st.cur=first;
@@ -222,15 +293,18 @@ function replay(g){
     if(out){p.out=Math.max(p.out,begin);if(tryD)p.hit++}
     if(begin-p.left===180)p.big++;
     st.ev=bust?'bust':out?'leg':begin-p.left===180?'180':'';
-    p.last=begin-p.left; p.sum+=p.last; p.cnt+=bust?3:st.visit.length;
+    p.last=begin-p.left; p.sum+=p.last; const nd=bust?3:st.visit.length;p.cnt+=nd;
+    if(p.last>=140&&p.last<180)p.c140++;else if(p.last>=100&&p.last<140)p.c100++;
+    if(p.ld<9){p.f9s+=p.last;p.f9c+=nd}
+    p.ld+=nd;
     st.msg=bust?`${p.name}: fura, wynik wraca do ${begin}`:`${p.name}: ${p.last} pkt`;
     st.prev=st.visit; st.visit=[];
     if(out){
-      p.legs++;
+      p.legs++;p.fast=p.fast?Math.min(p.fast,p.ld):p.ld;
       for(const q of ps)if(q!==p){p.bal+=q.left;q.bal-=q.left}
       if(p.legs>=g.legs){st.win=p;st.ev='win';return st}
       st.msg=`Leg dla: ${p.name}`;
-      ps.forEach(q=>q.left=g.from);
+      ps.forEach(q=>{q.left=g.from;q.ld=0});
       first=(first+1)%ps.length; st.cur=first;
     }else st.cur=(st.cur+1)%ps.length;
   }
@@ -285,8 +359,9 @@ function checkout(s,k,dbl){
 // Turniej: t.m to lista meczów. a i b to numery graczy (null = wolny los), w to zwycięzca,
 // l to legi, d to bilans punktowy gracza a. Najpierw leżą mecze grupowe (g = numer grupy),
 // od indeksu ko drabinka. Jej dalsze pary wynikają z tabel (q = [grupa, miejsce]) i z wyników.
-let ask=false,sel=null;
-const G=()=>S.mid==null?S.game:S.t.m[S.mid].game;
+let sel=null;
+const cur=()=>S.comps.find(t=>t.id===S.cid);
+const G=()=>S.mid==null?S.game:cur().m[S.mid].game;
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function roundRobin(p,g){
   const q=p.length%2?[...p,null]:[...p],z=q.length,m=[];
@@ -300,7 +375,7 @@ const hasThird=(c,n)=>!!c.third&&(c.kind==='cup'?n>=4:c.kind==='grp'&&c.groups*c
 const finalAt=t=>t.m.length-(t.m.at(-1).third?2:1);
 function makeTour(c,names){
   const n=names.length,p=shuffle(names.map((_,i)=>i)),m=[];
-  const t={kind:c.kind,from:c.from,dbl:c.dbl,legs:c.legs,groups:c.groups,adv:c.adv,third:c.third,names,m,gs:[],ko:0};
+  const t={kind:c.kind,from:c.from,dbl:c.dbl,id:c.id||uid(),name:c.name,at:c.at||Date.now(),legs:c.legs,groups:c.groups,adv:c.adv,third:c.third,rounds:c.rounds,names,m,gs:[],ko:0};
   let first=[];
   if(c.kind==='cup'){
     let seeds=[0];
@@ -310,6 +385,7 @@ function makeTour(c,names){
     const c0=c.kind==='grp'?c.groups:1;
     t.gs=Array.from({length:c0},(_,g)=>p.filter((_,i)=>i%c0===g));
     m.push(...t.gs.flatMap(roundRobin).sort((x,y)=>x.r-y.r||x.g-y.g));
+    if(c.kind==='all'&&c.rounds===2){const z=m.at(-1).r+1;m.push(...m.map(x=>({r:x.r+z,g:0,a:x.b,b:x.a})))}
     t.ko=m.length;
     if(c.kind==='grp'){
       // Gracze z jednej grupy trafiają do różnych połówek drabinki.
@@ -365,8 +441,8 @@ function standings(t,g=0){
   s.sort(cmp);
   for(let i=0;i<s.length;){
     let j=i+1;while(j<s.length&&!cmp(s[i],s[j]))j++;
-    if(j-i===2){const x=ms.find(x=>[x.a,x.b].includes(s[i].i)&&[x.a,x.b].includes(s[i+1].i));if(x&&x.w===s[i+1].i)[s[i],s[i+1]]=[s[i+1],s[i]]}
-    else if(j-i>2)for(let k=i;k<j;k++)s[k].tie=i;
+    if(j-i===2){const v=ms.filter(x=>[x.a,x.b].includes(s[i].i)&&[x.a,x.b].includes(s[i+1].i)),z=v.filter(x=>x.w===s[i].i).length;if(z*2<v.length)[s[i],s[i+1]]=[s[i+1],s[i]]}
+    if(j-i>2||(j-i===2&&t.rounds===2&&(()=>{const v=ms.filter(x=>[x.a,x.b].includes(s[i].i)&&[x.a,x.b].includes(s[i+1].i));return v.filter(x=>x.w===s[i].i).length*2===v.length})()))for(let k=i;k<j;k++)s[k].tie=i;
     i=j;
   }
   return s;
@@ -375,20 +451,72 @@ function champion(t){
   if(t.kind!=='all'){const w=winner(t,finalAt(t));return w==null?'':'Turniej wygrywa '+t.names[w]}
   if(t.m.some(x=>x.w==null))return'';
   const s=standings(t),top=s.filter(p=>p.tie===0);
-  return top.length?'Remis na szczycie: '+top.map(p=>p.name).join(', '):'Turniej wygrywa '+s[0].name;
+  return top.length?'Remis na szczycie: '+top.map(p=>p.name).join(', '):'Ligę wygrywa '+s[0].name;
 }
-const KEYS=['sum','cnt','att','hit','big'];
-const avg=p=>p.cnt?(p.sum/p.cnt*3).toFixed(1).replace('.',','):'-';
-function tourStats(t,ok){
-  const s=t.names.map(name=>({name,sum:0,cnt:0,att:0,hit:0,big:0,out:0}));
-  t.m.forEach((x,i)=>{
-    if(!x.game?.darts.length||x.w==null||!ok(i))return;
-    const ids=sides(t,i);
-    replay(x.game).ps.forEach((p,j)=>{const q=s[ids[j]];for(const k of KEYS)q[k]+=p[k];q.out=Math.max(q.out,p.out)});
+// Statystyki. match: {names, w (indeks zwycięzcy), l (legi), game, at, comp, id}
+const CNT=['sum','cnt','att','hit','big','c140','c100','f9s','f9c'],pk=n=>n.trim().toLowerCase();
+const num=v=>v.toFixed(1).replace('.',',');
+const avg=p=>p.cnt?num(p.sum/p.cnt*3):'-',avg9=p=>p.f9c?num(p.f9s/p.f9c*3):'-';
+const dbls=p=>p.att?Math.round(p.hit/p.att*100)+'%':'-';
+const cache=new WeakMap();
+function played(g){const c=cache.get(g);if(c&&c.n===g.darts.length&&c.f===g.first)return c.st;const st=replay(g);cache.set(g,{n:g.darts.length,f:g.first,st});return st}
+function compMatches(t,ok=()=>true){
+  return t.m.flatMap((x,i)=>{
+    if(x.w==null||!ok(i))return[];
+    const s=sides(t,i);return[{names:s.map(p=>t.names[p]),w:s.indexOf(x.w),l:x.l,game:x.game?.darts.length?x.game:null,at:x.at||t.at||0,comp:t.name}];
   });
-  return s;
 }
-const statTable=(ps,dbl)=>`<table class="st"><thead><tr><th>Gracz</th><th>Średnia</th>${dbl?'<th>Podwójne</th>':''}<th>180</th><th>Najw. zak.</th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(p.name)}</td><td><b>${avg(p)}</b></td>${dbl?`<td>${p.att?`<b>${Math.round(p.hit/p.att*100)}%</b><small>${p.hit} z ${p.att}</small>`:'-'}</td>`:''}<td>${p.cnt?p.big:'-'}</td><td>${p.out||'-'}</td></tr>`).join('')}</tbody></table>`;
+function single(g){const st=played(g);return st.win?{names:g.names,w:st.cur,l:st.ps.map(p=>p.legs),game:g,at:g.at||0,id:g.id}:null}
+const everyMatch=()=>[...S.hist.map(single),S.game&&single(S.game),...S.comps.flatMap(t=>compMatches(t))].filter(Boolean).sort((a,b)=>b.at-a.at);
+function agg(ms){
+  const by=new Map();
+  for(const x of ms){
+    const ps=x.game&&played(x.game).ps,all=x.l.reduce((a,b)=>a+b,0);
+    x.names.forEach((name,j)=>{
+      const k=pk(name);
+      if(!by.has(k))by.set(k,{name,m:0,w:0,lf:0,la:0,out:0,fast:0,top:0,...Object.fromEntries(CNT.map(c=>[c,0]))});
+      const q=by.get(k),p=ps?.[j];
+      q.m++;q.w+=x.w===j;q.lf+=x.l[j];q.la+=all-x.l[j];
+      if(p){for(const c of CNT)q[c]+=p[c];q.out=Math.max(q.out,p.out);q.top=Math.max(q.top,p.cnt?p.sum/p.cnt*3:0);if(p.fast)q.fast=q.fast?Math.min(q.fast,p.fast):p.fast}
+    });
+  }
+  return[...by.values()].sort((a,b)=>(b.cnt?b.sum/b.cnt:-1)-(a.cnt?a.sum/a.cnt:-1)||b.w-a.w);
+}
+const statTable=ps=>`<div class="scroll"><table class="st"><thead><tr><th class="nm">Gracz</th><th>Średnia</th><th>Mecze</th><th>Legi</th><th>Podw.</th><th>180</th><th>Zak.</th></tr></thead><tbody>${ps.map(p=>`<tr data-p="${esc(pk(p.name))}" tabindex="0"><td class="nm">${esc(p.name)}</td><td class="hi">${avg(p)}</td><td>${p.w}/${p.m}</td><td>${p.lf}:${p.la}</td><td>${dbls(p)}</td><td>${p.cnt?p.big:'-'}</td><td>${p.out||'-'}</td></tr>`).join('')}</tbody></table></div>`;
+const statTip='<p class="tip">Mecze to wygrane z rozegranych, Zak. najwyższe zakończenie. Stuknij gracza, żeby zobaczyć więcej.</p>';
+function showPlayer(ms,key){
+  const p=agg(ms).find(p=>pk(p.name)===key);if(!p)return;
+  const t=[[avg(p),'średnia'],[avg9(p),'średnia z 9 pierwszych'],[p.top?num(p.top):'-','najlepszy mecz'],[`${p.w}/${p.m}`,'wygrane mecze'],[p.lf,'wygrane legi'],[p.la,'przegrane legi'],[dbls(p),p.att?`podwójne (${p.hit} z ${p.att})`:'podwójne'],[p.out||'-','najwyższe zakończenie'],[p.fast||'-','najszybszy leg, lotki'],[p.big,'180'],[p.c140,'140 i więcej'],[p.c100,'100 do 139']];
+  popup(p.name,`<div class="tiles">${t.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`);
+}
+// Podsumowanie meczu: pojedynek w dwóch kolumnach, a przy większej liczbie graczy tabela.
+function summary(x){
+  const ps=x.game?played(x.game).ps:null;
+  const rows=ps?[['Średnia',avg,p=>p.cnt?p.sum/p.cnt:0],['Pierwsze 9 lotek',avg9,p=>p.f9c?p.f9s/p.f9c:0],['Podwójne',p=>p.att?`${dbls(p)}<small>${p.hit} z ${p.att}</small>`:'-',p=>p.att?p.hit/p.att:0],['180',p=>p.big,p=>p.big],['140 i więcej',p=>p.c140,p=>p.c140],['100 do 139',p=>p.c100,p=>p.c100],['Najwyższe zakończenie',p=>p.out||'-',p=>p.out],['Najszybszy leg, lotki',p=>p.fast||'-',p=>p.fast?1/p.fast:0]].filter(r=>x.game.dbl||r[0]!=='Podwójne'):[];
+  const best=(f,i)=>{const v=ps.map(f),m=Math.max(...v);return m>0&&v[i]===m&&v.some(q=>q!==m)};
+  if(x.names.length===2)return`<div class="duel"><div class="nm"><b>${esc(x.names[0])}</b><span></span><b>${esc(x.names[1])}</b></div><div class="sc"><b class="${x.w===0?'best':''}">${+x.l[0]}</b><span>Wygrane legi</span><b class="${x.w===1?'best':''}">${+x.l[1]}</b></div>${rows.map(([l,s,f])=>`<div><b class="${best(f,0)?'best':''}">${s(ps[0])}</b><span>${l}</span><b class="${best(f,1)?'best':''}">${s(ps[1])}</b></div>`).join('')}</div>${ps?'':'<p class="tip" style="margin-top:10px">Wynik wpisany ręcznie, bez statystyk rzutów.</p>'}`;
+  return`<div class="scroll"><table class="st"><thead><tr><th></th>${x.names.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody><tr><td class="nm">Wygrane legi</td>${x.l.map((v,i)=>`<td class="${x.w===i?'hi':''}">${+v}</td>`).join('')}</tr>${rows.map(([l,s,f])=>`<tr><td class="nm">${l}</td>${ps.map((p,i)=>`<td class="${best(f,i)?'hi':''}">${s(p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const day=t=>t?new Date(t).toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'}):'';
+let shown=[];
+function drawStats(){
+  const ms=everyMatch();shown=ms.slice(0,60);
+  $('plist').innerHTML=ms.length?`${statTable(agg(ms))}<div style="margin-top:10px">${statTip}</div>`:'<div class="empty">Zagraj pierwszy mecz, a tu pojawią się średnie, wygrane legi i rekordy każdego zawodnika.</div>';
+  $('hist').innerHTML=shown.length?shown.map((x,i)=>`<button class="m" data-h="${i}">${x.names.map((n,j)=>`<span class="${x.w===j?'w':'x'}"><i>${esc(n)}</i><b>${+x.l[j]}</b></span>`).join('')}<small>${esc([x.comp,day(x.at)].filter(Boolean).join(', '))}</small></button>`).join(''):'<div class="empty">Jeszcze nic tu nie ma.</div>';
+}
+function drawComps(){
+  $('clist').innerHTML=S.comps.length?[...S.comps].reverse().map(t=>{
+    const real=t.m.filter(x=>x.a!==null&&x.b!==null),d=real.filter(x=>x.w!=null).length,ch=champion(t);
+    return`<button class="c" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><span>${{all:'Liga',cup:'Puchar',grp:'Grupy i puchar'}[t.kind]}, graczy: ${t.names.length}${t.at?', '+day(t.at):''}</span><i><u style="width:${d/real.length*100}%"></u></i><span>${ch?`<em>${esc(ch)}</em>`:`Rozegrane mecze: ${d} z ${real.length}`}</span></button>`;
+  }).join(''):'<div class="empty">Tu zapiszą się wszystkie Twoje ligi i turnieje, trwające i zakończone.</div>';
+}
+let onPick=null;
+function popup(title,html,pick){onPick=pick||null;$('dt').textContent=title;$('da').innerHTML=html;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+const sure=(title,text,btn,fn)=>popup(title,`<p>${esc(text)}</p><button data-a="ok" class="main">${esc(btn)}</button>`,a=>{if(a==='ok')fn()});
+// Stare rzuty nie potrzebują miejsca trafienia, dzięki temu historia zajmuje mało miejsca.
+function slim(g){if(g)g.darts=g.darts.map(d=>d.slice(0,2));return g}
+function shelve(){if(S.game&&single(S.game))S.hist.push(slim(S.game));S.game=null}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 // Caller: głos z urządzenia (en, pl) albo własne nagrania (own) z bazy w przeglądarce.
 const WORDS={en:{bust:'Bust',leg:'Game shot!',win:'Game shot, and the match!',req:'You require'}};
@@ -573,138 +701,188 @@ function drawBull(g){
 }
 
 function drawTour(){
-  const t=S.t,ko=koStart(t),grp=t.kind==='grp',nm=i=>i===null?'wolny los':i===undefined?'czeka na rywala':t.names[i];
+  const t=cur(),ko=koStart(t),grp=t.kind==='grp',nm=i=>i===null?'wolny los':i===undefined?'czeka na rywala':t.names[i];
   const F=finalAt(t),th=t.m[F+1]?F+1:-1;
   // Mecz o 3. miejsce gra się przed finałem.
   let nx=t.m.findIndex((x,i)=>ready(t,i));if(nx===F&&th>0&&ready(t,th))nx=th;
   const ch=champion(t),w3=th>0?winner(t,th):null;
+  $('tname').textContent=t.name;$('tinfo').textContent=`${{all:'Liga',cup:'Puchar',grp:'Grupy i puchar'}[t.kind]}, ${t.from}, do ${t.legs} ${t.legs===1?'wygranego lega':'wygranych legów'}${t.at?', start '+day(t.at):''}`;
   $('champ').hidden=!ch;$('champ').textContent=ch;if(ch&&w3!=null)$('champ').insertAdjacentHTML('beforeend',`<small>3. miejsce: ${esc(nm(w3))}</small>`);
   $('next').hidden=nx<0;
   if(nx>=0){const [a,b]=sides(t,nx);$('next').dataset.i=nx;$('next').textContent=`${t.m[nx].game?.darts.length?'Dokończ':'Graj'}: ${nm(a)} i ${nm(b)}`}
   const card=i=>{
     const x=t.m[i],s=sides(t,i),w=winner(t,i),real=s[0]!=null&&s[1]!=null;
-    return`<button class="m${i===nx?' go':''}" data-i="${i}" ${real?'':'disabled'}>${s.map((p,j)=>`<span class="${p==null||(w!=null&&p!==w)?'x':w!=null?'w':''}"><i>${p===undefined&&x.q?`${x.q[j][1]+1}. z grupy ${'ABCD'[x.q[j][0]]}`:esc(nm(p))}</i>${x.l&&x.w!=null?`<b>${x.l[j]}</b>`:''}</span>`).join('')}</button>`;
+    return`<button class="m${i===nx?' go':''}" data-i="${i}" ${real?'':'disabled'}>${s.map((p,j)=>`<span class="${p==null||(w!=null&&p!==w)?'x':w!=null?'w':''}"><i>${p===undefined&&x.q?`${x.q[j][1]+1}. z grupy ${'ABCD'[x.q[j][0]]}`:esc(nm(p))}</i>${x.l&&x.w!=null?`<b>${+x.l[j]}</b>`:''}</span>`).join('')}</button>`;
   };
   const cards=f=>'<div class="list">'+t.m.map((x,i)=>f(x,i)?card(i):'').join('')+'</div>';
-  const gs=tourStats(t,i=>i<ko);
-  $('tstats').hidden=!ch;
-  $('tstats').innerHTML=ch?'<h2>Statystyki turnieju</h2>'+statTable(tourStats(t,()=>true).sort((a,b)=>(b.cnt?b.sum/b.cnt:-1)-(a.cnt?a.sum/a.cnt:-1)),t.dbl)+'<p class="tip">Średnia na trzy lotki ze wszystkich meczów granych na tarczy. Mecze z wpisanym wynikiem się nie liczą.</p>':'';
+  const gm=new Map(agg(compMatches(t,i=>i<ko)).map(p=>[pk(p.name),p])),all=agg(compMatches(t));
+  $('tstats').hidden=!all.length;
+  $('tstats').innerHTML='<h2>Statystyki zawodników</h2>'+statTable(all)+statTip;
   const table=g=>{
     const s=standings(t,g),cutTie=grp&&groupDone(t,g)&&s[t.adv]&&s[t.adv].tie!=null&&s[t.adv].tie===s[t.adv-1].tie;
-    return`<table><thead><tr><th>Nr</th><th>Gracz</th><th>M</th><th>W</th><th>Legi</th><th>+/-</th><th>Śr.</th></tr></thead><tbody>${s.map((p,i)=>`<tr class="${grp&&i<t.adv?'up':''}"><td>${i+1}</td><td>${esc(p.name)}</td><td>${p.m}</td><td>${p.w}</td><td>${p.f}:${p.a}</td><td>${p.d>0?'+':''}${p.d}</td><td>${avg(gs[p.i])}</td></tr>`).join('')}</tbody></table>${cutTie?'<p><b>Pełny remis o awans, zdecydowała kolejność z losowania.</b></p>':''}`;
+    const lg=t.kind==='all';
+    return`<div class="scroll"><table><thead><tr><th>Nr</th><th class="nm">Gracz</th><th>M</th><th>W</th><th>Legi</th><th>+/-</th><th>Śr.</th>${lg?'<th>Pkt</th>':''}</tr></thead><tbody>${s.map((p,i)=>`<tr class="${grp&&i<t.adv?'up':''}"><td>${i+1}</td><td class="nm">${esc(p.name)}</td><td>${p.m}</td><td>${p.w}</td><td>${p.f}:${p.a}</td><td>${p.d>0?'+':''}${p.d}</td><td>${avg(gm.get(pk(p.name))||{})}</td>${lg?`<td class="hi">${p.w*2}</td>`:''}</tr>`).join('')}</tbody></table></div>${cutTie?'<p><b>Pełny remis o awans, zdecydowała kolejność z losowania.</b></p>':''}`;
   };
-  const tip='<p class="tip">M to mecze, W wygrane, Śr. średnia na trzy lotki. +/- to punkty, które zostały rywalom w legach wygranych, minus te, które zostały graczowi w przegranych.</p>';
+  const tip=`<p class="tip">${t.kind==='all'?'Za wygraną są 2 punkty. ':''}M to mecze, W wygrane, Śr. średnia na trzy lotki. +/- to punkty, które zostały rywalom w legach wygranych, minus te, które zostały graczowi w przegranych.</p>`;
   $('table').className=grp?'two':'';
   $('table').innerHTML=grp?t.gs.map((_,g)=>`<section><h2>Grupa ${'ABCD'[g]}</h2>${table(g)}${cards(x=>x.g===g)}</section>`).join('')+tip:t.kind==='all'?table(0)+tip:'';
   // Po fazie grupowej drabinka wskakuje nad tabele.
   $('table').style.order=grp&&t.gs.every((_,g)=>groupDone(t,g))?1:0;
   const rs=[...new Set(t.m.filter((x,i)=>!x.third&&(!grp||i>=ko)).map(x=>x.r))];
   $('rounds').className=t.kind==='all'?'':'cup';
-  $('rounds').innerHTML=rs.map(r=>`<section><h2>${roundName(t,r)}</h2>${cards((x,i)=>x.r===r&&(!grp||i>=ko))}${th>0&&r===t.m[F].r?'<h2>O 3. miejsce</h2>'+cards(x=>x.third):''}</section>`).join('');
+  // Liga: rozwinięta jest tylko bieżąca kolejka.
+  const nr=nx>=0?t.m[nx].r:-1;
+  $('rounds').innerHTML=t.kind==='all'?rs.map(r=>{const q=t.m.filter(x=>x.r===r),d=q.filter(x=>x.w!=null).length;return`<details ${r===nr?'open':''}><summary>${roundName(t,r)}<small>${d===q.length?'rozegrana':d+' z '+q.length}</small></summary>${cards(x=>x.r===r)}</details>`}).join(''):rs.map(r=>`<section><h2>${roundName(t,r)}</h2>${cards((x,i)=>x.r===r&&(!grp||i>=ko))}${th>0&&r===t.m[F].r?'<h2>O 3. miejsce</h2>'+cards(x=>x.third):''}</section>`).join('');
   $('redraw').hidden=t.m.some(started);
 }
-function toNext(){const c=$('rounds'),g=c.querySelector('.go');if(g&&S.t.kind!=='all')c.scrollLeft=g.closest('section').offsetLeft-c.offsetLeft-4}
-function showTour(){S.view='tour';S.mid=null;draw();scrollTo(0,0);toNext()}
+function toNext(){const c=$('rounds'),g=c.querySelector('.go');if(g&&cur().kind!=='all')c.scrollLeft=g.closest('section').offsetLeft-c.offsetLeft-4}
+function showTour(){if(S.mid!=null&&cur().m[S.mid].w!=null)slim(cur().m[S.mid].game);S.view='tour';S.mid=null;draw();scrollTo(0,0);toNext()}
 function play(i){
-  const t=S.t,x=t.m[i];
+  const t=cur(),x=t.m[i];
   const names=sides(t,i).map(p=>t.names[p]);
   if(!x.game?.darts.length)x.game={first:x.game?.names.join()===names.join()?x.game.first:null,names,from:t.from,dbl:t.dbl,legs:t.legs,darts:[]};
   S.mid=i;S.view='game';draw();scrollTo(0,0);
 }
 function openMatch(i){
-  sel=i;const t=S.t,x=t.m[i],[a,b]=sides(t,i).map(p=>t.names[p]),L=locked(t,i);
-  $('dt').textContent=`${a} i ${b}`;
+  sel=i;const t=cur(),x=t.m[i],[a,b]=sides(t,i).map(p=>t.names[p]),L=locked(t,i);
   const bt=(k,s,c='')=>`<button data-a="${k}" class="${c}">${esc(s)}</button>`;
-  $('da').innerHTML=x.w==null?bt('play',x.game?.darts.length?'Dokończ mecz':'Graj na tarczy','main')+bt('0','Wpisz wygraną: '+a)+bt('1','Wpisz wygraną: '+b)+(i<koStart(t)?'<label for="left">Ile punktów zostało przegranemu (do bilansu +/-, można pominąć)</label><input id="left" type="number" inputmode="numeric" min="0" placeholder="0">':'')
-    :(x.game?bt('play','Pokaż mecz'):'')+(L?'<p>Kolejna runda już trwa, więc tego wyniku nie można zmienić.</p>':bt('clear','Skasuj wynik'));
-  $('dlg').showModal();
+  const res=x.w==null?null:compMatches(t,j=>j===i)[0];
+  popup(res?'Podsumowanie meczu':`${a} i ${b}`,!res?bt('play',x.game?.darts.length?'Dokończ mecz':'Graj na tarczy','main')+bt('0','Wpisz wygraną: '+a)+bt('1','Wpisz wygraną: '+b)+(t.legs>1?'<label for="lost">Ile legów wygrał przegrany</label><input id="lost" type="number" inputmode="numeric" min="0" max="'+(t.legs-1)+'" placeholder="0">':'')+(i<koStart(t)?'<label for="left">Ile punktów zostało przegranemu (do bilansu +/-, można pominąć)</label><input id="left" type="number" inputmode="numeric" min="0" placeholder="0">':'')
+    :summary(res)+(L?'<p class="tip" style="margin-top:12px">Kolejna runda już trwa, więc tego wyniku nie można zmienić.</p>':(res.game?bt('play','Otwórz mecz, żeby poprawić'):'')+bt('clear','Skasuj wynik')),doMatch);
+}
+function doMatch(a){
+  const t=cur(),x=t.m[sel],left=Math.max(0,Math.round(+$('left')?.value||0)),lost=Math.min(t.legs-1,Math.max(0,Math.round(+$('lost')?.value||0)));
+  if(a==='play')return play(sel);
+  const go=()=>{delete x.game;delete x.w;delete x.l;delete x.d;delete x.at;
+    if(a!=='clear'){x.w=sides(t,sel)[+a];x.l=a==='0'?[t.legs,lost]:[lost,t.legs];x.d=a==='0'?left:-left;x.at=Date.now()}
+    draw();toNext()};
+  if(a==='clear'||x.game?.darts.length)sure('Na pewno?','Rzuty zapisane w tym meczu znikną.','Tak, zmień wynik',go);else go();
 }
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{if(S.hist.length+S.comps.length)$('bmsg').textContent='Brakuje miejsca w przeglądarce. Zapisz kopię i usuń stare rozgrywki.'}}
+const list=()=>S.cfg.mode==='tour'?S.cfg.tnames:S.cfg.names;
+const autoName=()=>(S.cfg.kind==='all'?'Liga ':'Turniej ')+new Date().toLocaleDateString('pl-PL',{day:'numeric',month:'long'});
 function drawSetup(){
-  const c=S.cfg;
-  $('names').innerHTML=c.names.map((n,i)=>`<div class="row"><input id="name${i}" data-i="${i}" maxlength="16" aria-label="Imię gracza ${i+1}" placeholder="Gracz ${i+1}" value="${esc(n)}"><button data-del="${i}" aria-label="Usuń gracza ${i+1}" ${c.names.length<2?'disabled':''}>Usuń</button></div>`).join('');
-  const T=c.mode==='tour',n=c.names.length,max=!T?8:c.kind==='all'?16:32,g=T&&c.kind==='grp',min=g?c.groups*2:2;
-  $('grp').hidden=!g;$('thirdBox').hidden=!T||c.kind==='all';
-  $('kinds').hidden=!T;
+  const c=S.cfg,ns=list();
+  $('names').innerHTML=ns.map((n,i)=>`<div class="row"><input id="name${i}" data-i="${i}" maxlength="16" aria-label="Imię gracza ${i+1}" placeholder="Gracz ${i+1}" value="${esc(n)}"><button data-del="${i}" aria-label="Usuń gracza ${i+1}" ${ns.length<2?'disabled':''}>Usuń</button></div>`).join('');
+  const T=c.mode==='tour',n=ns.length,max=!T?8:c.kind==='all'?16:32,g=T&&c.kind==='grp',lg=T&&c.kind==='all',min=g?c.groups*2:2;
+  $('sh').textContent=!T?'Nowy mecz':lg?'Nowa liga':'Nowy turniej';
+  $('grp').hidden=!g;$('thirdBox').hidden=!T||lg;$('roundsBox').hidden=!lg;$('kinds').hidden=!T;$('nameBox').hidden=!T;
+  $('cname').placeholder=autoName();if($('cname').value!==c.cname)$('cname').value=c.cname;
   $('add').disabled=n>=max;
   $('start').disabled=n>max||(T&&n<min);
   const sz=Array.from({length:g?c.groups:1},(_,i)=>Math.floor((n+(g?c.groups:1)-1-i)/(g?c.groups:1)));
-  const games=c.kind==='cup'?n-1:sz.reduce((a,k)=>a+k*(k-1)/2,0)+(g?c.groups*c.adv-1:0);
+  const games=c.kind==='cup'?n-1:sz.reduce((a,k)=>a+k*(k-1)/2,0)*(lg?c.rounds:1)+(g?c.groups*c.adv-1:0);
   const all=games+(hasThird(c,n)?1:0);
-  $('note').textContent=n>max?`Za dużo graczy: w tym trybie może grać najwyżej ${max}.`:T&&n<min?`Potrzeba co najmniej ${min} graczy.`:T?`Graczy: ${n}, meczów do rozegrania: ${all}. ${g?`Grupy po: ${sz.join(', ')}. Składy`:'Pary'} wylosuje apka.`:'';
-  $('start').textContent=ask?'Na pewno? Obecny turniej zniknie':T?g?'Losuj grupy i zacznij':'Losuj pary i zacznij':'Zacznij mecz';
-  $('backT').hidden=!S.t;
+  $('note').hidden=!T&&n<=max;
+  $('note').textContent=n>max?`Za dużo graczy, może grać najwyżej ${max}.`:T&&n<min?`Potrzeba co najmniej ${min} graczy.`:T?`Graczy: ${n}, meczów do rozegrania: ${all}. ${g?`Grupy po: ${sz.join(', ')}. Składy`:lg?'Kolejność meczów':'Pary'} wylosuje apka.`:'';
+  $('start').textContent=!T?'Zacznij mecz':g?'Losuj grupy i zacznij':lg?'Zacznij ligę':'Losuj pary i zacznij';
   document.querySelectorAll('.opts[data-k]').forEach(o=>o.innerHTML=OPTS[o.dataset.k].map(([v,t],i)=>`<button data-o="${i}" aria-pressed="${c[o.dataset.k]===v}">${t}</button>`).join(''));
-  $('back').hidden=!S.game;
+  $('back').hidden=T||!S.game||!!single(S.game);
+}
+function drawOpts(){
   $('callers').innerHTML=[['en','Angielski'],['own','Własny'],['off','Brak']].map(([v,t])=>`<button data-c="${v}" aria-pressed="${S.caller===v}">${t}</button>`).join('');
+  $('snds').innerHTML=[['1','Włączone'],['0','Wyciszone']].map(([v,t])=>`<button data-s="${v}" aria-pressed="${(S.snd!==false)===(v==='1')}">${t}</button>`).join('');
 }
 function drawGame(){
-  const g=G(),st=replay(g),x=S.mid==null?null:S.t.m[S.mid],L=x&&locked(S.t,S.mid);
+  const g=G(),st=replay(g),x=S.mid==null?null:cur().m[S.mid],L=x&&locked(cur(),S.mid);
   if(x&&!L){
-    if(st.win){x.w=sides(S.t,S.mid)[st.cur];x.l=st.ps.map(p=>p.legs);x.d=st.ps[0].bal}
-    else{delete x.w;delete x.l;delete x.d}
+    if(st.win){x.w=sides(cur(),S.mid)[st.cur];x.l=st.ps.map(p=>p.legs);x.d=st.ps[0].bal;x.at=x.at||Date.now()}
+    else{delete x.w;delete x.l;delete x.d;delete x.at}
   }
   const ask=g.first==null&&!g.darts.length&&g.names.length>1;
-  $('bull').hidden=!ask;for(const k of ['board','msg','darts'])$(k).toggleAttribute('hidden',ask);
+  const solo=ask||!!st.win;
+  $('game').className=solo?'solo':'';$('players').hidden=!!st.win;
+  $('bull').hidden=!ask;for(const k of ['board','msg','darts'])$(k).toggleAttribute('hidden',solo);
   if(ask)drawBull(g);
-  $('snd').textContent=S.snd===false?'Dźwięk: wyłączony':'Dźwięk: włączony';
-  $('menu').textContent=x?'Do turnieju':'Nowa gra';
-  $('again').textContent=x?'Wróć do turnieju':'Rewanż';
-  $('players').className=st.ps.length>2?'many':'';
-  $('players').innerHTML=st.ps.map((p,i)=>`<div class="p${i===st.cur&&!st.win&&!ask?' on':''}"><div class="t"><span>${esc(p.name)}</span>${g.legs>1?`<span>${p.legs}/${g.legs}</span>`:''}</div><b class="n">${p.left}</b><small>Średnia ${p.cnt?(p.sum/p.cnt*3).toFixed(1).replace('.',','):'0,0'}</small></div>`).join('');
-  const cur=st.ps[st.cur],tip=!st.win&&checkout(cur.left,3-st.visit.length,g.dbl);
-  $('msg').textContent=[st.visit.length?'':st.msg,tip?'Zakończ: '+tip:''].filter(Boolean).join(' · ')||(st.win?'':'Rzuca: '+cur.name);
-  const v=st.win?st.prev:st.visit;
-  $('darts').innerHTML=[0,1,2].map(i=>`<div>${v[i]?label(v[i]):'&nbsp;'}</div>`).join('')+`<div aria-label="Suma kolejki">${v.reduce((a,d)=>a+pts(d),0)}</div>`;
+  $('snd').textContent=S.snd===false?'Cisza':'Dźwięk';$('snd').setAttribute('aria-label',S.snd===false?'Włącz dźwięk':'Wycisz');
+  $('again').textContent=x?'Wróć do rozgrywek':'Rewanż';
+  $('players').className=st.ps.length>2?'many':st.ps.length<2?'one':'';
+  $('players').innerHTML=st.ps.map((p,i)=>`<div class="p${i===st.cur&&!st.win&&!ask?' on':''}"><div class="t"><span>${esc(p.name)}</span>${g.legs>1?`<span>${p.legs}/${g.legs}</span>`:''}</div><b>${p.left}</b><small><span>Śr. ${p.cnt?avg(p):'0,0'}</span><span>${p.last==null?'':'Ost. '+p.last}</span></small></div>`).join('');
+  const now=st.ps[st.cur],tip=!st.win&&checkout(now.left,3-st.visit.length,g.dbl),v=st.visit,hint=tip?tip.split('  '):[];
+  $('msg').innerHTML=tip?`Zakończ: <b>${tip}</b>`:esc(!v.length&&st.msg||'Rzuca '+now.name);
+  $('darts').innerHTML=[0,1,2].map(i=>v[i]?`<div>${esc(label(v[i]))}</div>`:`<div class="ghost">${hint[i-v.length]||'&nbsp;'}</div>`).join('')+`<div aria-label="Suma kolejki">${v.reduce((a,d)=>a+pts(d),0)}</div>`;
   $('pins').innerHTML=(st.visit.length?st.visit:st.prev).filter(d=>d.length>2).map(d=>`<circle cx="${+d[2]}" cy="${+d[3]}" r="7" fill="#fff" stroke="#17130c" stroke-width="3" opacity="${st.visit.length?1:.5}"/>`).join('');
-  $('win').hidden=!st.win; if(st.win){$('who').textContent='Wygrywa '+st.win.name;$('mstats').innerHTML=statTable(st.ps,g.dbl)}
+  $('win').hidden=!st.win; if(st.win){$('who').textContent='Wygrywa '+st.win.name;$('mstats').innerHTML=summary({names:g.names,w:st.cur,l:st.ps.map(p=>p.legs),game:g})}
   $('miss').disabled=!!st.win||ask; $('undo').disabled=(!g.darts.length&&g.first==null&&!g.bull?.length)||!!L;
 }
+const VIEWS={setup:drawSetup,game:drawGame,tour:drawTour,comps:drawComps,stats:drawStats,opts:drawOpts,rec:drawRec,hear:drawHear};
 function draw(){
-  $('setup').hidden=S.view!=='setup';$('game').hidden=S.view!=='game';
-  $('tour').hidden=S.view!=='tour';$('rec').hidden=S.view!=='rec';$('hear').hidden=S.view!=='hear';
-  S.view==='game'?drawGame():S.view==='tour'?drawTour():S.view==='rec'?drawRec():S.view==='hear'?drawHear():drawSetup();
+  if((S.view==='tour'&&!cur())||(S.view==='game'&&!G()))S.view='setup';
+  for(const v in VIEWS)$(v).hidden=S.view!==v;
+  $('nav').hidden=['game','rec','hear'].includes(S.view);
+  const tab=S.view==='tour'||(S.view==='setup'&&S.cfg.mode==='tour')?'comps':S.view;
+  for(const b of $('nav').children)b.dataset.v===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  VIEWS[S.view]();
   save();
 }
-function thrown(d){const g=G();if(replay(g).win)return;g.darts.push(d);const st=replay(g);hush();sound(d[0],st.ev);callThrow(st,g);draw()}
-function begin(names){S.mid=null;S.game={...S.cfg,names,darts:[]};S.view='game';draw();scrollTo(0,0)}
+function go(v){S.view=v;draw();scrollTo(0,0)}
+function thrown(d){const g=G();if(replay(g).win)return;cache.delete(g);g.darts.push(d);const st=replay(g);hush();sound(d[0],st.ev);callThrow(st,g);draw()}
+const fresh=(c,names)=>({id:uid(),at:Date.now(),names,from:c.from,dbl:c.dbl,legs:c.legs,darts:[],first:null,bull:[]});
+function begin(names){S.mid=null;shelve();S.game=fresh(S.cfg,names);go('game')}
 
-$('names').oninput=e=>{S.cfg.names[e.target.dataset.i]=e.target.value;save()};
-$('names').onclick=e=>{const i=e.target.dataset.del;if(i!=null){S.cfg.names.splice(i,1);draw()}};
-function addName(){if($('add').disabled)return;S.cfg.names.push('');draw();$('name'+(S.cfg.names.length-1)).focus()}
+$('names').oninput=e=>{list()[e.target.dataset.i]=e.target.value;save()};
+$('names').onclick=e=>{const i=e.target.dataset.del;if(i!=null){list().splice(i,1);draw()}};
+function addName(){if($('add').disabled)return;list().push('');draw();$('name'+(list().length-1)).focus()}
 $('add').onclick=addName;
 $('names').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();const n=$('name'+(+e.target.dataset.i+1));n?n.focus():addName()}};
-document.querySelectorAll('.opts[data-k]').forEach(o=>o.onclick=e=>{const i=e.target.dataset.o;if(i!=null){ask=false;S.cfg[o.dataset.k]=OPTS[o.dataset.k][i][0];draw()}});
+document.querySelectorAll('.opts[data-k]').forEach(o=>o.onclick=e=>{const i=e.target.dataset.o;if(i!=null){S.cfg[o.dataset.k]=OPTS[o.dataset.k][i][0];draw()}});
+$('cname').oninput=e=>{S.cfg.cname=e.target.value;save()};
 $('start').onclick=()=>{
-  let names=S.cfg.names.map((n,i)=>n.trim()||'Gracz '+(i+1));
-  if(S.cfg.mode!=='tour')return begin(names);
-  if(S.t&&!ask&&S.t.m.some(started)&&!champion(S.t)){ask=true;return draw()}
-  ask=false;
-  const used=new Set();
-  names=names.map(n=>{let u=n,k=2;while(used.has(u))u=`${n} (${k++})`;used.add(u);return u});
-  S.t=makeTour(S.cfg,names);showTour();
+  const used=new Set(),names=list().map((n,i)=>n.trim()||'Gracz '+(i+1)).map(n=>{let u=n,k=2;while(used.has(pk(u)))u=`${n} (${k++})`;used.add(pk(u));return u});
+  if(S.cfg.mode==='tour'){
+    const t=makeTour({...S.cfg,id:null,at:null,name:S.cfg.cname.trim()||autoName()},names);
+    S.comps.push(t);S.cid=t.id;S.cfg.cname='';showTour();
+  }else if(S.game?.darts.length&&!single(S.game))sure('Trwa mecz','Niedokończony mecz zniknie, a jego rzuty nie wejdą do statystyk.','Zacznij nowy',()=>begin(names));
+  else begin(names);
 };
-$('backT').onclick=()=>{ask=false;showTour()};
-$('tmenu').onclick=()=>{S.view='setup';draw();scrollTo(0,0)};
-$('redraw').onclick=()=>{S.t=makeTour(S.t,S.t.names);showTour()};
+$('nav').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;if(v==='setup')S.cfg.mode='match';go(v)};
+$('newL').onclick=()=>{S.cfg.mode='tour';S.cfg.kind='all';go('setup')};
+$('newT').onclick=()=>{S.cfg.mode='tour';if(S.cfg.kind==='all')S.cfg.kind='grp';go('setup')};
+$('clist').onclick=e=>{const b=e.target.closest('[data-id]');if(b){S.cid=b.dataset.id;showTour()}};
+$('tdel').onclick=()=>{const t=cur();sure('Usunąć: '+t.name+'?','Znikną wszystkie mecze tych rozgrywek i ich statystyki. Tego nie da się cofnąć.','Usuń na stałe',()=>{S.comps=S.comps.filter(q=>q!==t);S.cid=null;go('comps')})};
+$('redraw').onclick=()=>{const t=cur();S.comps[S.comps.indexOf(t)]=makeTour(t,t.names);showTour()};
 $('next').onclick=()=>play(+$('next').dataset.i);
+const rowTap=(el,ms)=>{const f=e=>{const r=e.target.closest('[data-p]');if(r&&(e.type==='click'||e.key==='Enter'))showPlayer(ms(),r.dataset.p)};$(el).onclick=f;$(el).onkeydown=f};
+rowTap('plist',everyMatch);rowTap('tstats',()=>compMatches(cur()));
+$('hist').onclick=e=>{
+  const x=shown[e.target.closest('[data-h]')?.dataset.h];if(!x)return;
+  popup('Podsumowanie meczu',summary(x)+(x.id?'<button data-a="del">Usuń mecz</button>':''),()=>sure('Usunąć mecz?','Zniknie też ze statystyk. Tego nie da się cofnąć.','Usuń na stałe',()=>{S.hist=S.hist.filter(g=>g.id!==x.id);if(S.game?.id===x.id)S.game=null;draw()}));
+};
+$('snds').onclick=e=>{const v=e.target.dataset.s;if(v){S.snd=v==='1';hush();draw()}};
+const dl=(name,o)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
+$('bexp').onclick=()=>dl('dart-kopia.json',{dartBackup:1,comps:S.comps,hist:[...S.hist,...(S.game&&single(S.game)?[S.game]:[])]});
+$('bimp').onclick=()=>$('bfile').click();
+$('bfile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const old=JSON.stringify([S.comps,S.hist]);let msg;
+  try{
+    const o=JSON.parse(await f.text());if(!o.dartBackup)throw 0;
+    // Dokłada brakujące, a przy tych samych rozgrywkach zostawia wersję z większą liczbą meczów.
+    const done=t=>t.m.filter(x=>x.w!=null).length;let n=0;
+    for(const t of o.comps){const i=S.comps.findIndex(q=>q.id===t.id);if(i<0){S.comps.push(t);n++}else if(done(t)>done(S.comps[i])){S.comps[i]=t;n++}}
+    for(const g of o.hist)if(!S.hist.some(q=>q.id===g.id)&&S.game?.id!==g.id){S.hist.push(g);n++}
+    agg(everyMatch());S.comps.forEach(champion);
+    msg=save()?'Wczytane pozycje: '+n:'Brakuje miejsca w przeglądarce.';
+  }catch{[S.comps,S.hist]=JSON.parse(old);save();msg='To nie jest kopia z tej apki.'}
+  $('bmsg').textContent=msg;
+};
 $('table').onclick=$('rounds').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openMatch(+b.dataset.i)};
 $('callers').onclick=e=>{const c=e.target.dataset.c;if(!c)return;S.caller=c;if(WORDS[c])S.lang=c;draw();demo()};
 const demo=()=>{const k=S.snd;S.snd=true;call(['180','req','40']);S.snd=k};
-$('ctest').onclick=()=>{hush();S.view='hear';draw();scrollTo(0,0)};
+$('ctest').onclick=()=>{hush();go('hear')};
 $('hlist').onclick=e=>{const i=e.target.dataset.h;if(i!=null)hear(+i,false)};
 $('hall').onclick=()=>run?quiet():hear(0,true);
-$('hout').onclick=()=>{quiet();S.view='setup';draw();scrollTo(0,0)};
+$('hout').onclick=()=>{quiet();go('opts')};
 $('crec').onclick=()=>{S.view='rec';at=Math.max(0,KEYSR.findIndex(k=>!clips.has(k)));draw();scrollTo(0,0)};
 $('rgo').onclick=()=>{if(mic){stopRec();drawRec()}else startRec()};
 $('rback').onclick=()=>{at=Math.max(0,at-1);mic?.cut.reset();drawRec()};
 $('rskip').onclick=()=>{at=Math.min(KEYSR.length-1,at+1);mic?.cut.reset();drawRec()};
 $('rlist').onclick=e=>{const i=e.target.dataset.r;if(i==null)return;at=+i;mic?.cut.reset();drawRec();if(!mic&&clips.has(KEYSR[at])){hush();audio();clip(clips.get(KEYSR[at])).catch(()=>{})}};
-$('rout').onclick=()=>{stopRec();hush();S.view='setup';draw();scrollTo(0,0)};
+$('rout').onclick=()=>{stopRec();hush();go('opts')};
 $('rexp').onclick=async()=>{
   const o={};for(const [k,b] of clips){const u=new Uint8Array(await b.arrayBuffer());let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));o[k]=btoa(t)}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({dartCaller:1,clips:o})],{type:'application/json'}));a.download='caller.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);
+  dl('caller.json',{dartCaller:1,clips:o});
 };
 $('rimp').onclick=()=>$('rfile').click();
 $('rfile').onchange=async e=>{
@@ -715,17 +893,10 @@ $('rfile').onchange=async e=>{
   drawRec();$('rstate').textContent=msg;
 };
 $('dx').onclick=()=>$('dlg').close();
-$('da').onclick=e=>{
-  const a=e.target.dataset.a;if(!a)return;
-  const x=S.t.m[sel],left=Math.max(0,Math.round(+$('left')?.value||0));$('dlg').close();
-  if(a==='play')return play(sel);
-  delete x.game;delete x.w;delete x.l;delete x.d;
-  if(a!=='clear'){x.w=sides(S.t,sel)[+a];x.l=a==='0'?[S.t.legs,0]:[0,S.t.legs];x.d=a==='0'?left:-left}
-  draw();toNext();
-};
-$('back').onclick=()=>{ask=false;S.mid=null;S.view='game';draw()};
-$('menu').onclick=()=>{if(S.mid!=null)return showTour();S.view='setup';draw()};
-$('undo').onclick=()=>{const g=G();hush();if(g.darts.length)g.darts.pop();else if(g.first!=null)g.first=null;else g.bull?.pop();draw()};
+$('da').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const f=onPick;onPick=null;const v=()=>f?.(a);v();if(!onPick)$('dlg').close()};
+$('back').onclick=()=>{S.mid=null;S.view='game';draw()};
+$('menu').onclick=()=>{hush();if(S.mid!=null)return showTour();S.cfg.mode='match';go('setup')};
+$('undo').onclick=()=>{const g=G();hush();cache.delete(g);if(g.darts.length)g.darts.pop();else if(g.first!=null)g.first=null;else g.bull?.pop();draw()};
 $('bb').onclick=e=>{
   const g=G();g.bull=g.bull||[];if(g.bull.length>=g.names.length)return;
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('bb').getScreenCTM().inverse()),k=Math.min(1,235/Math.hypot(p.x,p.y));
@@ -735,7 +906,7 @@ $('bgo').onclick=()=>{const g=G(),w=nearest(g.bull);if(w==null)g.bull=[];else g.
 $('bn').onclick=e=>{const i=e.target.dataset.f;if(i!=null){G().first=+i;draw()}};
 $('snd').onclick=()=>{S.snd=S.snd===false;hush();draw();sound(20,'')};
 $('miss').onclick=()=>thrown([0,1]);
-$('again').onclick=()=>{if(S.mid!=null)return showTour();const g=S.game;S.game={...g,names:[...g.names.slice(1),g.names[0]],darts:[],first:null,bull:[]};draw()};
+$('again').onclick=()=>{if(S.mid!=null)return showTour();const g=S.game;shelve();S.game=fresh(g,[...g.names.slice(1),g.names[0]]);draw();scrollTo(0,0)};
 $('board').onclick=e=>{
   const t=e.target.closest('[data-n]');if(!t)return;
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('board').getScreenCTM().inverse());
@@ -753,11 +924,18 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S);
 const boot=d=>{
   if(!d?.cfg){try{d=JSON.parse(localStorage.getItem(KEY))}catch{}}
-  if(d?.cfg)S={...S,...d,cfg:{...S.cfg,...d.cfg}};
+  if(d?.cfg){
+    const {t,...z}=d;S={...S,...z,cfg:{...S.cfg,...d.cfg}};
+    // Turniej zapisany w starszej wersji apki trafia na listę rozgrywek.
+    if(t){t.id=uid();t.name=t.kind==='all'?'Liga':'Turniej';S.comps.push(t);S.cid=t.id}
+    if(S.game&&!S.game.id)S.game.id=uid();
+  }
+  S.cfg.tnames=S.cfg.tnames||[...S.cfg.names];if(!S.cfg.rounds)S.cfg.rounds=1;
+  if(S.mid!=null&&!cur()?.m[S.mid]?.game)S.mid=null;
   S.lang='en';if(S.caller==='pl')S.caller='en';
   draw();if(S.view==='tour')toNext();
 };
-loadClips();
+loadClips();navigator.storage?.persist?.().catch(()=>{});
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
