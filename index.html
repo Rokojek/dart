@@ -88,7 +88,8 @@ nav [aria-current]{color:var(--y)}
 #crb [data-n]{cursor:pointer}#crb [data-n]:focus-visible{outline:none;stroke:#fff;stroke-width:4}
 #crb text{fill:#f6f3ea;font:800 26px var(--num);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 @media(min-width:800px){.crg{max-width:1240px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px 32px;padding:28px;align-items:start;grid-template-rows:auto auto 1fr}.crg>*{grid-column:1}#crb{grid-column:2;grid-row:1/4;max-width:min(680px,92vh)}.cr td{height:52px}.cr thead b{font-size:64px}}
-.crst{display:grid;gap:14px}
+.crst{display:grid;gap:14px}#rcoBox{margin-top:12px}[data-k=play] button{font-size:15px;line-height:1.15;padding-inline:4px}
+.rcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rcs .p b{font-size:clamp(56px,19vw,92px)}.rcs.many .p b{font-size:36px}.rcs.many .on b{font-size:clamp(64px,20vw,92px)}
 .bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px;margin-top:10px}
 .bgs>div{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:12px 14px}.bgs>div>span:last-child{flex:1;min-width:0;display:grid;gap:3px}
 .bgs strong{overflow:hidden;text-overflow:ellipsis}.bgs small{color:var(--dim);font-weight:500;font-size:14px}.bgs i{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:3px 0}.bgs i u{display:block;height:100%;border-radius:3px;background:var(--a)}
@@ -357,6 +358,7 @@ select{font:700 16px/1.2 Barlow,sans-serif;color:inherit;background:var(--card);
  .chips{margin-inline:0;padding-inline:0}
  dialog{width:min(620px,calc(100% - 24px))}
 }
+#cricket:has(.rcs) #crb{max-width:max(280px,min(600px,calc(100dvh - 340px)))}@media(min-width:800px){#cricket:has(.rcs) #crb{max-width:min(680px,92vh)}}
 </style>
 </head>
 <body>
@@ -372,7 +374,7 @@ select{font:700 16px/1.2 Barlow,sans-serif;color:inherit;background:var(--card);
   <p id="fnote" class="tip"></p>
   <div id="going" class="card" hidden><p id="gtxt"></p><div class="pair"><button id="back" class="main">Wróć do meczu</button><button id="drop">Porzuć mecz</button></div></div>
   <div id="offl" class="stack8" hidden></div>
-  <div id="crgo" class="card" hidden><p id="crgt"></p><div class="pair"><button id="crback" class="main">Wróć do Cricketa</button><button id="crdrop">Porzuć</button></div></div>
+  <div id="crgo" class="card" hidden><p id="crgt"></p><div class="pair"><button id="crback" class="main">Wróć do gry</button><button id="crdrop">Porzuć</button></div></div>
   <div id="trBox" class="formy" hidden>
     <div id="trgo" class="card" hidden><p id="trgt"></p><div class="pair"><button id="trback" class="main">Wróć do treningu</button><button id="trdrop">Porzuć trening</button></div></div>
     <section><h2>Rodzaj treningu</h2><div id="trk" class="stack8"></div></section>
@@ -382,7 +384,7 @@ select{font:700 16px/1.2 Barlow,sans-serif;color:inherit;background:var(--card);
     <section id="trres"></section>
   </div>
   <div id="setupForm" class="formy">
-  <section id="playBox"><h2>Gra</h2><div class="opts" data-k="play"></div><p id="crnote" class="tip" style="margin-top:8px">Zamknij 15, 16, 17, 18, 19, 20 i środek, każde trzema trafieniami. Podwójna liczy się za dwa, potrójna za trzy. Na polach zamkniętych u Ciebie, a otwartych u rywala, zbierasz punkty. Wygrywa ten, kto zamknie wszystko i nie ma mniej punktów.</p></section>
+  <section id="playBox"><h2>Gra</h2><div class="opts" data-k="play"></div><div id="rcoBox"><h3>Co się liczy</h3><div class="opts" data-k="rco"></div></div><p id="crnote" class="tip" style="margin-top:8px"></p></section>
   <section id="lvBox"><h2>Poziom DartBota</h2><div id="lvs"></div><p id="lvt" style="margin-top:10px"></p></section>
   <section id="kinds"><h2>Format</h2><div class="opts" data-k="kind"></div></section>
   <section id="nameBox"><h2>Nazwa</h2><input id="cname" maxlength="30" aria-label="Nazwa rozgrywek"></section>
@@ -482,13 +484,18 @@ select{font:700 16px/1.2 Barlow,sans-serif;color:inherit;background:var(--card);
 const $=i=>document.getElementById(i), KEY='licznik-darta';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
-const OPTS={kind:[['grp','Grupy i puchar'],['cup','Puchar'],['all','Liga']],rounds:[[1,'Jeden'],[2,'Mecz i rewanż']],groups:[1,2,3,4,5,6,7,8].map(v=>[v,v]),adv:[1,2,3,4,5,6,7,8].map(v=>[v,v]),third:[[true,'Tak'],[false,'Nie']],from:[[301,'301'],[501,'501'],[701,'701']],play:[['x01','501 i podobne'],['cr','Cricket']],cap:[[0,'Bez'],...[30,45,50,60].map(v=>[v,v])],cap50:[[false,'Rzucają wszyscy'],[true,'Powyżej 50 odpada']],sets:[[1,'Bez'],...[2,3,4,5,7].map(v=>[v,v])],dbl:[[true,'Podwójną'],[false,'Dowolnym polem']],ls:[[0,'Cały turniej tak samo'],[1,'Osobno na etapy']],...Object.fromEntries(['legs','lgG','lgK','lgF'].map(k=>[k,[1,2,3,4,5,7].map(v=>[v,v])]))};
+const OPTS={kind:[['grp','Grupy i puchar'],['cup','Puchar'],['all','Liga']],rounds:[[1,'Jeden'],[2,'Mecz i rewanż']],groups:[1,2,3,4,5,6,7,8].map(v=>[v,v]),adv:[1,2,3,4,5,6,7,8].map(v=>[v,v]),third:[[true,'Tak'],[false,'Nie']],from:[[301,'301'],[501,'501'],[701,'701']],play:[['x01','501 i podobne'],['cr','Cricket'],['rc','Around the Clock']],rco:[['any','Całe pole'],['dbl','Tylko podwójne']],cap:[[0,'Bez'],...[30,45,50,60].map(v=>[v,v])],cap50:[[false,'Rzucają wszyscy'],[true,'Powyżej 50 odpada']],sets:[[1,'Bez'],...[2,3,4,5,7].map(v=>[v,v])],dbl:[[true,'Podwójną'],[false,'Dowolnym polem']],ls:[[0,'Cały turniej tak samo'],[1,'Osobno na etapy']],...Object.fromEntries(['legs','lgG','lgK','lgF'].map(k=>[k,[1,2,3,4,5,7].map(v=>[v,v])]))};
 // cfg: ustawienia nowej gry, game: trwający mecz (ustawienia + lista rzutów [pole, mnożnik, x, y])
 let S={cfg:{names:['Gracz 1','Gracz 2'],from:501,dbl:true,legs:1,mode:'match',kind:'grp',groups:2,adv:2,third:true,rounds:1,cname:''},game:null,comps:[],cid:null,hist:[],sv:{tab:'pl',sort:'avg',days:0},mid:null,view:'setup',caller:'en',lang:'en'};
 
 // Rzut to [pole, mnożnik, x, y], a kolejka wpisana jako sam wynik to {v: punkty, n: lotki, a: lotki na podwójną, b: fura}.
 const typed=d=>d.v!=null;
 const label=([n,m])=>!n?'0':n===25?(m===2?'Bull':'25'):['','','D','T'][m]+n;
+// Miejsca zapisane na starszej tarczy z grubszymi pierścieniami przesuwa w obręb trafionego pola.
+const spot=([n,m,x,y])=>{
+  if(x==null)return[];const h=Math.hypot(x,y)||1,[a,b]=!n?[218,250]:n===25?(m===2?[0,18]:[18,38]):m===3?[114,136]:m===2?[196,218]:h<125?[38,114]:[136,196],k=Math.min(b-1,Math.max(a+(a?1:0),h))/h;
+  return k===1?[x,y]:[x*k,y*k];
+};
 const pts=d=>typed(d)?+d.v:d[0]*d[1];
 
 // Cały stan meczu wynika z listy rzutów, więc cofanie to usunięcie ostatniego.
@@ -535,7 +542,7 @@ function replay(g){
     const sk=d[0]+','+(d[0]?d[1]:1),dk=tryD&&(p.left===50?25:p.left/2);p.seg[sk]=(p.seg[sk]||0)+1;
     if(dk){p.da[dk]=p.da[dk]||[0,0];p.da[dk][0]++}
     if(!st.visit.length){begin=p.left;st.msg=''}
-    p.sh.push({n:d[0],m:d[1],x:d[2],y:d[3],l:p.left,i:st.visit.length,k:dk});
+    const [X,Y]=spot(d);p.sh.push({n:d[0],m:d[1],x:X,y:Y,l:p.left,i:st.visit.length,k:dk});
     st.visit.push(d); p.left-=pts(d);
     bust=p.left<0||(g.dbl&&(p.left===1||(p.left===0&&d[1]!==2)));
     out=!bust&&p.left===0;
@@ -616,7 +623,7 @@ function fieldAt(x,y){
   const n=ORDER[((Math.round(Math.atan2(x,-y)/(Math.PI/10))%20)+20)%20];return[n,r>=162?2:r>=99&&r<107?3:1];
 }
 // Promień w milimetrach na promień na ekranie, pierścień po pierścieniu.
-const RMM=[0,6.35,15.9,99,107,162,170,200],RPX=[0,23,46,108,142,182,218,240];
+const RMM=[0,6.35,15.9,99,107,162,170,200],RPX=[0,18,38,114,136,196,218,240];
 const toPx=r=>{const i=Math.max(1,RMM.findIndex(q=>r<q));return r>=200?240:RPX[i-1]+(r-RMM[i-1])/(RMM[i]-RMM[i-1])*(RPX[i]-RPX[i-1])};
 const unlabel=s=>s==='Bull'?[25,2]:/^[DT]/.test(s)?[+s.slice(1),s[0]==='D'?2:3]:[+s,1];
 function botAim(left,k,dbl){
@@ -651,7 +658,7 @@ function botTurn(){
   Promise.race([n?null:said,new Promise(d=>setTimeout(d,7000))]).then(()=>{if(id===botId)botT=setTimeout(fire,n?800:700)});
 }
 
-// Tarcza: pierścienie podwójne i potrójne są grubsze niż w realu, żeby dało się trafić palcem.
+// Tarcza: pierścienie podwójne i potrójne są trochę grubsze niż w realu, żeby dało się trafić palcem.
 {
   const xy=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)].map(v=>v.toFixed(2)).join(' ');
   const seg=(r1,r2,a,b)=>`M${xy(r1,a)}L${xy(r2,a)}A${r2} ${r2} 0 0 1 ${xy(r2,b)}L${xy(r1,b)}A${r1} ${r1} 0 0 0 ${xy(r1,a)}Z`;
@@ -659,10 +666,10 @@ function botTurn(){
   let h='<circle r="249" fill="#17130c"/>';
   ORDER.forEach((n,i)=>{
     const a=(i-.5)*Math.PI/10,b=a+Math.PI/10,e=i%2,s=e?'#f3e3b8':'#2a251c',c=e?'var(--green)':'var(--red)';
-    for(const [r1,r2,m,f] of [[46,108,1,s],[108,142,3,c],[142,182,1,s],[182,218,2,c]])h+=`<path d="${seg(r1,r2,a,b)}" fill="${f}" ${hit(n,m)}/>`;
+    for(const [r1,r2,m,f] of [[38,114,1,s],[114,136,3,c],[136,196,1,s],[196,218,2,c]])h+=`<path d="${seg(r1,r2,a,b)}" fill="${f}" ${hit(n,m)}/>`;
     const [x,y]=xy(233,i*Math.PI/10).split(' ');h+=`<text x="${x}" y="${y}">${n}</text>`;
   });
-  h+=`<circle r="46" fill="var(--green)" ${hit(25,1)}/><circle r="23" fill="var(--red)" ${hit(25,2)}/><g id="pins" pointer-events="none"></g>`;
+  h+=`<circle r="38" fill="var(--green)" ${hit(25,1)}/><circle r="18" fill="var(--red)" ${hit(25,2)}/><g id="pins" pointer-events="none"></g>`;
   $('board').innerHTML=h;
 }
 
@@ -936,7 +943,7 @@ const pressed=(k,v,l,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${l}</b
 function drawStats(){
   const v=S.sv,every=inRange(everyMatch()),ms=v.tab==='ms'?every:every.filter(counts),ps=agg(ms);shown=ms;
   $('sdays').value=v.days;$('ssrc').innerHTML=v.tab==='cr'?'<span class="tip">Ze znajomymi i z botem</span>':v.tab==='ms'?'<span class="tip">Wszystkie mecze</span>':[['of','Ligi i turnieje'],['fr','Towarzyskie'],['bot','Z botem']].map(([d,l])=>pressed('src',d,l,v.src===d)).join('');
-  $('stabs').innerHTML=[['pl','Ranking'],['vs','Porównaj'],['rec','Rekordy'],['ms','Mecze'],['cr','Cricket']].map(([d,l])=>pressed('t',d,l,v.tab===d)).join('');
+  $('stabs').innerHTML=[['pl','Ranking'],['vs','Porównaj'],['rec','Rekordy'],['ms','Mecze'],['cr','Inne gry']].map(([d,l])=>pressed('t',d,l,v.tab===d)).join('');
   const el=$('sbody');
   if(v.tab==='cr')return drawCrStats(el);
   if(!ms.length){el.innerHTML=`<div class="empty">${v.days?'W tym czasie nie było takich meczów.':v.tab==='ms'?'Jeszcze nic tu nie ma.':v.src==='bot'?'Zagraj z DartBotem, a tu pojawią się Twoje statystyki z gry na bota.':v.src==='fr'?'Zagraj mecz towarzyski, a tu pojawi się osobny ranking z luźnych gier.':'Zagraj mecz w lidze albo turnieju, a tu pojawi się ranking, rekordy i profil każdego zawodnika. Mecze towarzyskie mają osobną zakładkę obok.'}</div>`;return}
@@ -1069,10 +1076,10 @@ function shelve(){if(S.game&&single(S.game))S.hist.push(S.game);S.game=null}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 // Caller: głos z urządzenia (en, pl) albo własne nagrania (own) z bazy w przeglądarce.
-const WORDS={en:{bust:'Bust',leg:'Game shot!',win:'Game shot, and the match!',req:'You require',breq:'DartBot, you require',bleg:'Game shot, DartBot!',bwin:'Game shot, and the match, DartBot!'}};
-const RECW={bust:'Bust',leg:'Game shot!',win:'Game shot and the match!',req:'You require',breq:'DartBot, you require',bleg:'Game shot, DartBot!',bwin:'Game shot and the match, DartBot!'};
+const WORDS={en:{leg:'Game shot!',win:'Game shot, and the match!',req:'You require',breq:'DartBot, you require',bleg:'Game shot, DartBot!',bwin:'Game shot, and the match, DartBot!'}};
+const RECW={leg:'Game shot!',win:'Game shot and the match!',req:'You require',breq:'DartBot, you require',bleg:'Game shot, DartBot!',bwin:'Game shot and the match, DartBot!'};
 const TOPS=[];for(let i=0;i<=180;i++)if(![163,166,169,172,173,175,176,178,179].includes(i))TOPS.push(String(i));
-const KEYSR=['req','leg','win','bust','breq','bleg','bwin',...TOPS];
+const KEYSR=['req','leg','win','breq','bleg','bwin',...TOPS];
 function enNum(n){
   const a='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),t='twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
   if(n<20)return a[n];
@@ -1115,7 +1122,7 @@ function callThrow(st,g){
   if(!st.ev&&st.visit.length)return;
   const b=(k,i)=>isBot(g,i)&&(pack.has('b'+k)||clips.has('b'+k))?'b'+k:k;
   if(st.ev==='win'||st.ev==='leg')return said=call([b(st.ev,st.log.at(-1).w)]);
-  const left=st.ps[st.cur].left,parts=[st.ev==='bust'?'bust':String(st.prev.reduce((a,d)=>a+pts(d),0))];
+  const left=st.ps[st.cur].left,parts=[st.ev==='bust'?'0':String(st.prev.reduce((a,d)=>a+pts(d),0))];
   if(!st.bo&&checkout(left,3,g.dbl))parts.push(b('req',st.cur),String(left));
   said=call(parts);
 }
@@ -1163,7 +1170,7 @@ function wav(x,rate){
 }
 // Odsłuch callera: jedna liczba albo wszystkie po kolei.
 let run=false;
-function drawHear(){$('hlist').innerHTML=KEYSR.map((k,i)=>`<button data-h="${i}" class="${WORDS.en[k]?'wide':''}">${WORDS.en[k]?{req:'Require',leg:'Leg',win:'Mecz',bust:'Fura',breq:'Bot require',bleg:'Bot leg',bwin:'Bot mecz'}[k]:k}</button>`).join('');runLabel()}
+function drawHear(){$('hlist').innerHTML=KEYSR.map((k,i)=>`<button data-h="${i}" class="${WORDS.en[k]?'wide':''}">${WORDS.en[k]?{req:'Require',leg:'Leg',win:'Mecz',breq:'Bot require',bleg:'Bot leg',bwin:'Bot mecz'}[k]:k}</button>`).join('');runLabel()}
 function runLabel(){$('hall').textContent=run?'Zatrzymaj':'Odtwórz wszystkie po kolei'}
 function quiet(){run=false;hush();$('hlist').querySelector('.now')?.classList.remove('now');runLabel()}
 async function hear(from,all){
@@ -1184,7 +1191,7 @@ function drawRec(){
   $('rgo').textContent=mic?'Zatrzymaj nagrywanie':'Nagrywaj';
   $('rcount').textContent=`Nagrane: ${KEYSR.filter(k=>clips.has(k)).length} z ${KEYSR.length}`;
   $('rback').disabled=!at;$('rexp').disabled=!clips.size;
-  $('rlist').innerHTML=KEYSR.map((k,i)=>`<button data-r="${i}" class="${WORDS.en[k]?'wide ':''}${clips.has(k)?'has ':''}${i===at?'now':''}">${WORDS.en[k]?{req:'Require',leg:'Leg',win:'Mecz',bust:'Fura',breq:'Bot require',bleg:'Bot leg',bwin:'Bot mecz'}[k]:k}</button>`).join('');
+  $('rlist').innerHTML=KEYSR.map((k,i)=>`<button data-r="${i}" class="${WORDS.en[k]?'wide ':''}${clips.has(k)?'has ':''}${i===at?'now':''}">${WORDS.en[k]?{req:'Require',leg:'Leg',win:'Mecz',breq:'Bot require',bleg:'Bot leg',bwin:'Bot mecz'}[k]:k}</button>`).join('');
   if(!mic)$('rstate').textContent=clips.has(k)?'Już nagrane, stuknij pole na liście, żeby odsłuchać':'Jeszcze nie nagrane';
 }
 function stopRec(){if(!mic)return;mic.s.getTracks().forEach(t=>t.stop());mic.n.disconnect();mic.c.close();mic=null;$('rbar').firstElementChild.style.width=0}
@@ -1341,8 +1348,8 @@ function drawSetup(){
   $('note').textContent=n>max?`Za dużo graczy, może grać najwyżej ${max}.`:T&&n<min?`Potrzeba co najmniej ${min} graczy.`:bad?bad:T?`Graczy: ${n}, meczów do rozegrania: ${all}. ${g?`Grupy po: ${sz.join(', ')}. Dalej wchodzi ${Q}${bye?`, z wolnym losem na start: ${bye}`:''}. Składy`:lg?'Kolejność meczów':'Pary'} wylosuje apka.`:'';
   $('start').textContent=bo?'Graj z DartBotem '+c.lv:!T?'Zacznij mecz':g?'Losuj grupy i zacznij':lg?'Zacznij ligę':'Losuj pary i zacznij';
   document.querySelectorAll('.opts[data-k]').forEach(o=>o.innerHTML=OPTS[o.dataset.k].map(([v,t],i)=>`<button data-o="${i}" aria-pressed="${c[o.dataset.k]===v}" ${g&&n>=min&&(o.dataset.k==='adv'&&v>low||o.dataset.k==='groups'&&v*2>n)?'disabled':''}>${t}</button>`).join(''));
-  drawHc();const cr=!T&&c.play==='cr';$('capBox').hidden=cr;$('capMore').hidden=!c.cap;$('capt').textContent=`Gdy każdy rzuci ${c.cap} lotek i nikt nie skończy, o legu decyduje rzut na bulla: wygrywa bliższy środka. Możecie też wtedy kliknąć „Gramy dalej” i zakończyć na bullu później.`+(c.cap%3?' Kolejkę zawsze się dokańcza, więc wyjdzie 51.':'')+(c.cap50?' Kto ma wtedy więcej niż 50 punktów, od razu przegrywa. Jeśli wszyscy mają więcej, rzucają wszyscy.':'');$('setBox').hidden=T||cr;$('lgH').textContent=!T&&!cr&&c.sets>1?'Wygrane legi do seta':'Wygrane legi do zwycięstwa';const on=!T&&!of&&!tr&&S.cg&&!cric(S.cg).win;$('playBox').hidden=T;$('crnote').hidden=!cr;$('fromBox').hidden=$('dblBox').hidden=cr;
-  $('crgo').hidden=!on;if(on)$('crgt').textContent='Trwa Cricket: '+S.cg.names.join(', ');
+  drawHc();const cr=!T&&c.play!=='x01',rc=cr&&c.play==='rc';$('rcoBox').hidden=!rc;$('crnote').textContent=rc?'Trafiacie po kolei 1, 2, 3 i tak do 20, a na koniec środek. Każdy rzuca po 3 lotki, trafienie od razu przesuwa na następny numer. Wygrywa ten, kto pierwszy trafi środek.':'Zamknij 15, 16, 17, 18, 19, 20 i środek, każde trzema trafieniami. Podwójna liczy się za dwa, potrójna za trzy. Na polach zamkniętych u Ciebie, a otwartych u rywala, zbierasz punkty. Wygrywa ten, kto zamknie wszystko i nie ma mniej punktów.';$('capBox').hidden=cr;$('capMore').hidden=!c.cap;$('capt').textContent=`Gdy każdy rzuci ${c.cap} lotek i nikt nie skończy, o legu decyduje rzut na bulla: wygrywa bliższy środka. Możecie też wtedy kliknąć „Gramy dalej” i zakończyć na bullu później.`+(c.cap%3?' Kolejkę zawsze się dokańcza, więc wyjdzie 51.':'')+(c.cap50?' Kto ma wtedy więcej niż 50 punktów, od razu przegrywa. Jeśli wszyscy mają więcej, rzucają wszyscy.':'');$('setBox').hidden=T||cr;$('lgH').textContent=!T&&!cr&&c.sets>1?'Wygrane legi do seta':'Wygrane legi do zwycięstwa';const on=!T&&!of&&!tr&&S.cg&&!cric(S.cg).win;$('playBox').hidden=T;$('crnote').hidden=!cr;$('fromBox').hidden=$('dblBox').hidden=cr;
+  $('crgo').hidden=!on;if(on)$('crgt').textContent='Trwa '+crName(S.cg)+': '+S.cg.names.join(', ');
   const gm=!T&&!of&&!tr&&S.game&&!single(S.game)?S.game:null;$('going').hidden=!gm;if(gm)$('gtxt').textContent='Trwa mecz: '+gm.names.map((n,i)=>n+' '+played(gm).ps[i].left).join(', ');
 }
 function drawOpts(){
@@ -1411,7 +1418,7 @@ function enter(s){
 const TR={
   bob:["Bob's 27",'Podwójne od D1 do D20 i Bull, po 3 lotki. Trafienia dodają punkty, trzy pudła je zabierają. Start z 27, poniżej zera koniec.'],
   c121:['121','Kończenie. Masz 9 lotek na 121. Skończysz, to następnym razem 122, nie skończysz, cel spada o jeden, najniżej do 121. 10 prób.'],
-  clock:['Dookoła tarczy','Trafiasz po kolei od 1 do 20 i na koniec środek. Im mniej lotek, tym lepiej.']};
+  clock:['Around the Clock','Dookoła tarczy. Trafiasz po kolei od 1 do 20 i na koniec środek. Im mniej lotek, tym lepiej.']};
 const TRO=[['any','Całe pole'],['dbl','Tylko podwójne']],pl=(n,a,b,c)=>n+' '+(n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
 const tgt=i=>i>19?'Bull':'D'+(i+1);
 function bob(v){let sc=27,hits=0,i=0;for(const h of v){const w=i>19?50:2*(i+1);sc+=h?h*w:-w;hits+=h;i++}return{sc,hits,i,w:i>19?50:2*(i+1),done:sc<0||i>20}}
@@ -1435,7 +1442,7 @@ function trAdd(h){const t=S.tr;if(trDone(t))return;t.v.push(h);const d=trDone(t)
 function trSave(){const {g,...t}=S.tr;S.trh=S.trh.filter(x=>x.id!==t.id);S.trh.push(JSON.parse(JSON.stringify(t)));for(const a of S.trh.at(-1).v)if(a?.d)delete a.d}
 function step121(st,g){
   const ok=!!st.log.length;if(!ok&&st.sheet.length<3)return callThrow(st,g);
-  const t=S.tr,said1=ok?'leg':st.ev==='bust'?'bust':String(st.prev.reduce((a,d)=>a+pts(d),0));
+  const t=S.tr,said1=ok?'leg':st.ev==='bust'?'0':String(st.prev.reduce((a,d)=>a+pts(d),0));
   t.v.push({t:g.from,ok,d:g.darts});
   if(trDone(t)){delete t.g;S.t121=false;S.view='train';trSave();said=call([said1]);scrollTo(0,0)}
   else{t.g=new121(t.v);said=call([said1,'req',String(t.g.from)])}
@@ -1497,8 +1504,27 @@ $('trres').onclick=e=>{const x=S.trh.find(q=>q.id===e.target.closest('[data-id]'
 // Cricket. S.cg to trwająca gra, S.ch zakończone. Stan, tak jak w meczu, wynika z listy rzutów.
 const CN=[20,19,18,17,16,15,25],cn=n=>n===25?'Bull':n;
 const crMemo=new WeakMap();
+const isRc=g=>g.k==='rc',crName=g=>isRc(g)?'Around the Clock'+(g.o==='dbl'?', podwójne':''):'Cricket';
+// Around the Clock: pos to liczba zaliczonych pól, po 20 numerach zostaje środek.
+const rcT=pos=>pos>19?25:pos+1,rcN=(pos,o)=>pos>19?(o==='dbl'?'Bull':'Środek'):(o==='dbl'?'D':'')+(pos+1);
+const rcHit=(d,pos,o)=>+d[0]===rcT(pos)&&(o!=='dbl'||+d[1]===2);
+function rcState(g){
+  const ps=g.names.map(name=>({name,legs:0,pos:0,mk:0,n:0,best:0,ld:0,fast:0})),st={ps,cur:g.first||0,visit:[],win:null,wi:-1,ev:'',msg:''};let begin=st.cur,vm=0;
+  for(const d of g.darts){
+    const p=ps[st.cur];st.ev='';if(!st.visit.length){vm=0;st.msg=''}
+    st.visit.push(d);p.n++;p.ld++;if(rcHit(d,p.pos,g.o)){p.pos++;p.mk++;vm++}
+    p.best=Math.max(p.best,vm);
+    if(p.pos>20){
+      p.legs++;p.fast=p.fast?Math.min(p.fast,p.ld):p.ld;st.ev='leg';st.last=st.cur;st.msg='Leg dla: '+p.name;
+      if(p.legs>=g.legs){st.win=p;st.wi=st.cur;st.ev='win';break}
+      ps.forEach(q=>{q.pos=0;q.ld=0});begin=(begin+1)%ps.length;st.cur=begin;st.visit=[];
+    }else if(st.visit.length===3){st.msg=`${p.name}: ${pl(vm,'trafienie','trafienia','trafień')}`;st.cur=(st.cur+1)%ps.length;st.visit=[];st.ev='end'}
+  }
+  return st;
+}
 function cric(g){
   const c=crMemo.get(g);if(c&&c.n===g.darts.length&&c.f===g.first)return c.st;
+  if(isRc(g)){const st=rcState(g);crMemo.set(g,{n:g.darts.length,f:g.first,st});return st}
   const ps=g.names.map(name=>({name,legs:0,pts:0,m:{},mk:0,n:0,best:0,all:0})),st={ps,cur:g.first||0,visit:[],win:null,wi:-1,ev:'',msg:''};
   let begin=st.cur,vm=0;
   for(const d of g.darts){
@@ -1535,30 +1561,35 @@ function crAim(st){
   const p=st.ps[st.cur],o=st.ps.filter(q=>q!==p),up=Math.max(...o.map(q=>q.pts))>p.pts,sc=CN.filter(n=>p.m[n]===3&&o.some(q=>(q.m[n]||0)<3)),cl=CN.filter(n=>(p.m[n]||0)<3);
   const n=(up&&sc.length?sc:cl.length?cl:sc)[0]??25;return n===25?[25,2]:[n,3];
 }
+const rcAim=g=>{const st=cric(g),n=rcT(st.ps[st.cur].pos);return[n,n===25||g.o==='dbl'?2:1]};
 let crT=0;
 function crBot(){
   clearTimeout(crT);if(!crNow())return;const g=S.cg,n=g.darts.length;
-  const fire=()=>{if(S.cg!==g||g.darts.length!==n||!crNow())return;if($('dlg').open){crT=setTimeout(fire,400);return}crAdd(botDart(g.bot,...crAim(cric(g))))};
+  const fire=()=>{if(S.cg!==g||g.darts.length!==n||!crNow())return;if($('dlg').open){crT=setTimeout(fire,400);return}crAdd(botDart(g.bot,...(isRc(g)?rcAim(g):crAim(cric(g)))))};
   crT=setTimeout(fire,cric(g).visit.length?800:1100);
 }
 const mark=k=>`<svg class="mk" viewBox="0 0 24 24" role="img" aria-label="${k>2?'zamknięte':k+' z 3'}">${k>0?'<path d="M5 19 19 5"/>':''}${k>1?'<path d="M5 5l14 14"/>':''}${k>2?'<circle cx="12" cy="12" r="10"/>':''}</svg>`;
 const crRows=[['Wygrane legi',p=>p.legs],['Trafienia na kolejkę',mpr],['Trafienia razem',p=>p.mk],['Najlepsza kolejka, trafienia',p=>p.best],['Zdobyte punkty',p=>p.all],['Rzucone lotki',p=>p.n]];
-const crSum=g=>{const st=cric(g);return`<div class="scroll"><table class="st crs"><thead><tr><th class="nm"></th>${st.ps.map((p,i)=>`<th${i===st.wi?' class="hi"':''}>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${crRows.map(([l,f])=>`<tr><td class="nm">${l}</td>${st.ps.map((p,i)=>`<td${i===st.wi?' class="hi"':''}>${f(p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`};
+const eff=p=>p.n?Math.round(p.mk/p.n*100)+'%':'-';
+const rcRows=[['Wygrane legi',p=>p.legs],['Skuteczność',eff],['Trafione pola',p=>p.mk],['Najlepsza kolejka, trafienia',p=>p.best],['Najszybszy leg, lotki',p=>p.fast||'-'],['Rzucone lotki',p=>p.n]],rowsC=g=>isRc(g)?rcRows:crRows;
+const crSum=g=>{const st=cric(g);return`<div class="scroll"><table class="st crs"><thead><tr><th class="nm"></th>${st.ps.map((p,i)=>`<th${i===st.wi?' class="hi"':''}>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${rowsC(g).map(([l,f])=>`<tr><td class="nm">${l}</td>${st.ps.map((p,i)=>`<td${i===st.wi?' class="hi"':''}>${f(p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`};
 function drawCr(){
   const g=S.cg,st=cric(g),el=$('cricket'),two=st.ps.length===2,cols=two?[0,'n',1]:['n',...st.ps.keys()];
   if(st.win){el.className='page';el.innerHTML=`<h1>Wygrywa ${esc(st.win.name)}</h1>${crSum(g)}<button data-a="again" class="main">Rewanż</button><button data-a="pic">Obrazek z wynikiem</button><div class="pair"><button data-a="undo">Cofnij</button><button data-a="out">Gotowe</button></div>`;return}
-  el.className='crg';const bot=crNow(),me=st.ps[st.cur];
+  el.className='crg';const bot=crNow(),me=st.ps[st.cur],rc=isRc(g),aim=rc?rcT(me.pos):0;
   const head=i=>i==='n'?'<th class="n"></th>':`<th class="${i===st.cur?'on':''}"><span>${esc(st.ps[i].name)}</span><b>${st.ps[i].pts}</b><small>${g.legs>1?`${st.ps[i].legs}/${g.legs} · `:''}${mpr(st.ps[i])}</small></th>`;
-  el.innerHTML=`<div class="scroll"><table class="cr${two?' two':''}"><thead><tr>${cols.map(head).join('')}</tr></thead><tbody>${CN.map(n=>{const dead=st.ps.every(p=>p.m[n]===3);return`<tr class="${dead?'dead':''}">${cols.map(i=>i==='n'?`<th class="n">${cn(n)}</th>`:`<td class="${st.ps[i].m[n]===3?'cl':''}">${mark(st.ps[i].m[n]||0)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
-    <p id="crm" role="status">${st.visit.length?`${esc(me.name)}: <b>${st.visit.map(d=>esc(label(d))).join('  ')}</b>`:esc(st.msg?st.msg+'. Rzuca '+me.name:'Rzuca '+me.name)}</p>
+  const cards=()=>`<div class="rcs ${st.ps.length>2?'many':st.ps.length<2?'one':''}">${st.ps.map((p,i)=>`<div class="p${i===st.cur?' on':''}"><div class="t"><span>${esc(p.name)}</span>${g.legs>1?`<span>${p.legs}/${g.legs}</span>`:''}</div><b>${rcN(p.pos,g.o)}</b><small><span>Trafione ${p.pos} z 21</span></small><div class="lb"><i><u style="width:${p.pos/21*100}%"></u></i><em>Lotki ${p.ld}</em></div></div>`).join('')}</div>`;
+  const vis=()=>{const h=[];let c={...g,darts:g.darts.slice(0,-st.visit.length)},pos=cric(c).ps[st.cur].pos;for(const d of st.visit){const k=rcHit(d,pos,g.o);h.push(k?rcN(pos,g.o):'pudło');if(k)pos++}return h};
+  el.innerHTML=(rc?cards():`<div class="scroll"><table class="cr${two?' two':''}"><thead><tr>${cols.map(head).join('')}</tr></thead><tbody>${CN.map(n=>{const dead=st.ps.every(p=>p.m[n]===3);return`<tr class="${dead?'dead':''}">${cols.map(i=>i==='n'?`<th class="n">${cn(n)}</th>`:`<td class="${st.ps[i].m[n]===3?'cl':''}">${mark(st.ps[i].m[n]||0)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>`)+`
+    <p id="crm" role="status">${st.visit.length?`${esc(me.name)}: <b>${(rc?vis():st.visit.map(d=>label(d))).map(esc).join('  ')}</b>`:esc(st.msg?st.msg+'. Rzuca '+me.name:'Rzuca '+me.name)}</p>
     <svg id="crb" viewBox="-250 -250 500 500" role="group" aria-label="Tarcza, stuknij pole trafione lotką"></svg>
     <div class="acts"><button data-a="undo" ${g.darts.length?'':'disabled'}>Cofnij lotkę</button><button data-a="wipe" ${g.darts.length?'':'disabled'}>Cofnij kolejkę</button><button data-a="miss" class="main" ${bot?'disabled':''}>Pudło</button><button data-a="snd" aria-label="${S.snd===false?'Włącz dźwięk':'Wycisz'}">${S.snd===false?'Cisza':'Dźwięk'}</button><button data-a="menu">Wyjdź</button></div>`;
   const B=$('crb');if(bot)B.style.opacity=.75;
-  for(const e of $('board').children)if(e.id!=='pins'){const c=e.cloneNode(true),n=+c.dataset.n;if(n&&(n<15||st.ps.every(p=>p.m[n]===3)))c.setAttribute('fill','#262c36');B.append(c)}
+  for(const e of $('board').children)if(e.id!=='pins'){const c=e.cloneNode(true),n=+c.dataset.n;if(n&&(rc?n!==aim||g.o==='dbl'&&+c.dataset.m!==2:n<15||st.ps.every(p=>p.m[n]===3)))c.setAttribute('fill','#262c36');B.append(c)}
   const last=st.visit.length?st.visit:g.darts.slice(-3);
   B.insertAdjacentHTML('beforeend',last.filter(d=>d.length>2).map(d=>`<circle cx="${+d[2]}" cy="${+d[3]}" r="7" fill="#fff" stroke="#17130c" stroke-width="3" pointer-events="none" opacity="${st.visit.length?1:.5}"/>`).join(''));
 }
-function crLeave(drop){hush();if(drop||(S.cg&&(!S.cg.darts.length||cric(S.cg).win)))S.cg=null;S.cfg.mode='match';go('setup')}
+function crLeave(drop){hush();$('cricket').innerHTML='';if(drop||(S.cg&&(!S.cg.darts.length||cric(S.cg).win)))S.cg=null;S.cfg.mode='match';go('setup')}
 function crTap(e){
   const t=e.target.closest('[data-n]'),B=$('crb'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(B.getScreenCTM().inverse()),h=Math.hypot(p.x,p.y);
   if(!t&&(h<217||h>250))return;crAdd([t?+t.dataset.n:0,t?+t.dataset.m:1,Math.round(p.x),Math.round(p.y)]);
@@ -1572,22 +1603,27 @@ $('cricket').onclick=e=>{
     do g.darts.pop();while(g.darts.length&&isBot(g,cric(g).cur));draw();
   }else if(a==='wipe'){hush();S.ch=S.ch.filter(x=>x.id!==g.id);wipe(g,cric);draw();
   }else if(a==='snd'){S.snd=S.snd===false;hush();draw()}
-  else if(a==='again')crStart({names:g.names,legs:g.legs,bot:g.bot,first:((g.first||0)+1)%g.names.length});
+  else if(a==='again')crStart({names:g.names,legs:g.legs,bot:g.bot,...(g.k?{k:g.k,o:g.o}:{}),first:((g.first||0)+1)%g.names.length});
   else if(a==='pic')showPic(picCr(g));
   else if(a==='out')crLeave();
   else if(a==='menu')!g.darts.length?crLeave():popup('Gra trwa','<button data-a="later" class="main">Dokończę później</button><button data-a="drop">Porzuć i wyjdź</button>',a=>crLeave(a==='drop'));
 };
 $('cricket').onkeydown=e=>{const t=e.target.closest('#crb [data-n]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(!crNow())crAdd([+t.dataset.n,+t.dataset.m])}};
 $('crback').onclick=()=>go('cricket');
-$('crdrop').onclick=()=>sure('Porzucić Cricketa?','Niedokończona gra zniknie.','Porzuć',()=>{S.cg=null;draw()});
-// Statystyki Cricketa: ranking po trafieniach na kolejkę i lista gier.
+$('crdrop').onclick=()=>sure('Porzucić grę?','Niedokończona gra zniknie.','Porzuć',()=>{S.cg=null;draw()});
+// Statystyki Cricketa i Around the Clock: ranking i lista gier, każda gra osobno.
 function drawCrStats(el){
-  const l=inRange(S.ch).sort((a,b)=>b.at-a.at),by=new Map();
-  if(!l.length){el.innerHTML='<div class="empty">Zagraj w Cricketa, a tu pojawi się ranking i lista gier.</div>';return}
-  for(const g of l){const st=cric(g);st.ps.forEach((p,i)=>{if(isBot(g,i))return;const k=pk(p.name),q=by.get(k)||{name:p.name,m:0,w:0,mk:0,n:0,best:0,form:[]};by.set(k,q);q.m++;q.w+=st.wi===i;q.form.push(st.wi===i);q.mk+=p.mk;q.n+=p.n;q.best=Math.max(q.best,p.best)})}
-  const f=p=>p.n?p.mk/p.n:0,R=[...by.values()].sort((a,b)=>f(b)-f(a)),mx=f(R[0])||1;
-  el.innerHTML=`<div class="crst"><p class="tip">Liczba po prawej to trafienia na kolejkę: pojedyncza to 1, podwójna 2, potrójna 3.</p><div class="stack8">${R.map((p,i)=>`<div class="rk${i?'':' top'}"><span class="no">${i+1}</span>${ava(p.name)}<span class="in"><strong>${esc(p.name)}</strong><small>Gry ${p.w}:${p.m-p.w}, najlepsza kolejka ${p.best}</small>${form(p.form.slice(0,5).reverse())}</span><b>${mpr(p)}</b><i><u style="width:${f(p)/mx*100}%"></u></i></div>`).join('')}</div>
-    <h2>Gry</h2><div class="list">${l.slice(0,60).map(g=>{const st=cric(g);return`<button class="m" data-cr="${esc(g.id)}">${st.ps.map((p,j)=>`<span class="${st.wi===j?'w':'x'}"><i>${esc(p.name)}</i><em>${mpr(p)}</em><b>${p.legs}</b></span>`).join('')}<small>${g.bot?'Z botem, ':''}${day(g.at)}</small></button>`}).join('')}</div></div>`;
+  const all=inRange(S.ch).sort((a,b)=>b.at-a.at);
+  if(!all.length){el.innerHTML='<div class="empty">Zagraj w Cricketa albo Around the Clock, a tu pojawi się ranking i lista gier.</div>';return}
+  const part=(h,tip,l,show)=>{
+    if(!l.length)return'';const by=new Map();
+    for(const g of l){const st=cric(g);st.ps.forEach((p,i)=>{if(isBot(g,i))return;const k=pk(p.name),q=by.get(k)||{name:p.name,m:0,w:0,mk:0,n:0,best:0,form:[]};by.set(k,q);q.m++;q.w+=st.wi===i;q.form.push(st.wi===i);q.mk+=p.mk;q.n+=p.n;q.best=Math.max(q.best,p.best)})}
+    const f=p=>p.n?p.mk/p.n:0,R=[...by.values()].sort((a,b)=>f(b)-f(a)),mx=f(R[0])||1;
+    return`<h2>${h}</h2><p class="tip">${tip}</p><div class="stack8">${R.map((p,i)=>`<div class="rk${i?'':' top'}"><span class="no">${i+1}</span>${ava(p.name)}<span class="in"><strong>${esc(p.name)}</strong><small>Gry ${p.w}:${p.m-p.w}, najlepsza kolejka ${p.best}</small>${form(p.form.slice(0,5).reverse())}</span><b>${show(p)}</b><i><u style="width:${f(p)/mx*100}%"></u></i></div>`).join('')}</div>
+    <div class="list">${l.slice(0,60).map(g=>{const st=cric(g);return`<button class="m" data-cr="${esc(g.id)}">${st.ps.map((p,j)=>`<span class="${st.wi===j?'w':'x'}"><i>${esc(p.name)}</i><em>${show(p)}</em><b>${p.legs}</b></span>`).join('')}<small>${g.bot?'Z botem, ':''}${day(g.at)}</small></button>`}).join('')}</div>`};
+  el.innerHTML='<div class="crst">'+part('Cricket','Liczba po prawej to trafienia na kolejkę: pojedyncza to 1, podwójna 2, potrójna 3.',all.filter(g=>!isRc(g)),mpr)
+    +part('Around the Clock','Procent to trafione lotki ze wszystkich rzuconych.',all.filter(g=>isRc(g)&&g.o!=='dbl'),eff)
+    +part('Around the Clock, podwójne','Procent to trafione lotki ze wszystkich rzuconych.',all.filter(g=>isRc(g)&&g.o==='dbl'),eff)+'</div>';
 }
 // Obrazek z wynikiem: rysowany w przeglądarce, nic nie wychodzi poza telefon, dopóki gracz sam go nie wyśle.
 const PROWS=['Średnia','Pierwsze 9 lotek','Podwójne','180','140 do 179','Najwyższe zakończenie','Najszybszy leg, lotki'];
@@ -1597,9 +1633,9 @@ function picMatch(x){
   return{top,title,unit:x.s?'sety':'legi',list:x.names.map((name,i)=>({name,win:i===x.w,v:+(x.s||x.l)[i],sub:ps?'średnia '+avg(ps[i]):''})).sort((a,b)=>b.win-a.win||b.v-a.v)};
 }
 function picCr(g){
-  const st=cric(g),top=['Cricket',g.bot?'z botem':'',day(g.at)].filter(Boolean).join(', '),title='Wygrywa '+st.win.name;
-  if(g.names.length===2)return{top,title,names:g.names,score:st.ps.map(p=>p.legs),rows:crRows.slice(1).map(([l,f],i)=>[l,...st.ps.map(p=>String(f(p))),...st.ps.map(p=>i===4?0:i?+f(p):p.n?p.mk/p.n:0)])};
-  return{top,title,unit:'legi',list:st.ps.map((p,i)=>({name:p.name,win:i===st.wi,v:p.legs,sub:'trafienia na kolejkę '+mpr(p)})).sort((a,b)=>b.win-a.win||b.v-a.v)};
+  const st=cric(g),top=[crName(g),g.bot?'z botem':'',day(g.at)].filter(Boolean).join(', '),title='Wygrywa '+st.win.name;
+  if(g.names.length===2)return{top,title,names:g.names,score:st.ps.map(p=>p.legs),rows:rowsC(g).slice(1).map(([l,f],i)=>[l,...st.ps.map(p=>String(f(p))),...st.ps.map(p=>i===4?0:i===3&&isRc(g)?(p.fast?1/p.fast:0):i?+f(p):p.n?p.mk/p.n:0)]).filter(r=>r[1]!=='-'||r[2]!=='-')};
+  return{top,title,unit:'legi',list:st.ps.map((p,i)=>({name:p.name,win:i===st.wi,v:p.legs,sub:isRc(g)?'skuteczność '+eff(p):'trafienia na kolejkę '+mpr(p)})).sort((a,b)=>b.win-a.win||b.v-a.v)};
 }
 function picTour(t){
   const all=agg(compMatches(t)),by=n=>all.find(p=>pk(p.name)===pk(n))||{},top=[t.name,`graczy: ${t.names.length}`,t.name.includes(day(t.at).replace(/ \d+$/,''))?'':day(t.at)].filter(Boolean).join(', ');let list,unit;
@@ -1681,9 +1717,9 @@ $('start').onclick=()=>{
   if(S.cfg.mode==='tour'){
     const t=makeTour({...S.cfg,id:null,at:null,name:S.cfg.cname.trim()||autoName()},names);
     S.comps.push(t);S.cid=t.id;S.cfg.cname='';showTour();
-  }else if(S.cfg.play==='cr'){
-    const go=()=>crStart({names,legs:S.cfg.legs,bot:vs?S.cfg.lv:0});
-    S.cg?.darts.length&&!cric(S.cg).win?sure('Trwa Cricket','Niedokończona gra zniknie.','Porzuć i zacznij nową',go):go();
+  }else if(S.cfg.play!=='x01'){
+    const go=()=>crStart({names,...(S.cfg.play==='rc'?{k:'rc',o:S.cfg.rco}:{}),legs:S.cfg.legs,bot:vs?S.cfg.lv:0});
+    S.cg?.darts.length&&!cric(S.cg).win?sure('Trwa '+crName(S.cg),'Niedokończona gra zniknie.','Porzuć i zacznij nową',go):go();
   }else if(S.game?.darts.length&&!single(S.game))sure('Trwa mecz','Niedokończony mecz zniknie.','Porzuć i zacznij nowy',()=>begin(names));
   else begin(names);
 };
@@ -1704,7 +1740,7 @@ $('ssrc').onclick=e=>{const d=e.target.dataset.src;if(d){S.sv.src=d;draw()}};
 $('stabs').onclick=e=>{const t=e.target.dataset.t;if(t){S.sv.tab=t;draw()}};
 $('sbody').onclick=e=>{
   const cg=S.ch.find(g=>g.id===e.target.closest('[data-cr]')?.dataset.cr);
-  if(cg)return popup('Cricket',`<p class="tip">${day(cg.at)}</p>${crSum(cg)}<button data-a="pic">Obrazek z wynikiem</button><button data-a="del">Usuń grę</button>`,a=>a==='pic'?showPic(picCr(cg)):sure('Usunąć grę?','Zniknie ze statystyk Cricketa. Tego nie da się cofnąć.','Usuń na stałe',()=>{S.ch=S.ch.filter(g=>g!==cg);if(S.cg?.id===cg.id)S.cg=null;draw()}));
+  if(cg)return popup(crName(cg),`<p class="tip">${day(cg.at)}</p>${crSum(cg)}<button data-a="pic">Obrazek z wynikiem</button><button data-a="del">Usuń grę</button>`,a=>a==='pic'?showPic(picCr(cg)):sure('Usunąć grę?','Zniknie ze statystyk. Tego nie da się cofnąć.','Usuń na stałe',()=>{S.ch=S.ch.filter(g=>g!==cg);if(S.cg?.id===cg.id)S.cg=null;draw()}));
   const s=e.target.dataset.s,p=e.target.closest('[data-p]'),h=e.target.closest('[data-h]');
   if(s){const x=$('sorts').scrollLeft;S.sv.sort=s;draw();$('sorts').scrollLeft=x}else if(p)openWho(p.dataset.p);else if(h)openHist(shown[h.dataset.h]);
 };
@@ -1853,7 +1889,7 @@ const boot=d=>{
   S.sv={tab:'pl',sort:'avg',days:0,src:'of',...S.sv};S.fk=S.fk||(S.off?'of':'fr');delete S.off;S.cfg.lv=S.cfg.lv||4;S.cfg.bnames=S.cfg.bnames||[S.cfg.names[0]];
   S.cfg.tnames=S.cfg.tnames||[...S.cfg.names];if(!S.cfg.rounds)S.cfg.rounds=1;S.cfg={ls:0,lgG:2,lgK:3,lgF:4,...S.cfg};
   if(S.mid!=null&&!cur()?.m[S.mid]?.game)S.mid=null;
-  S.trh=S.trh||[];S.ch=S.ch||[];S.cfg.play=S.cfg.play||'x01';S.cfg.hs=S.cfg.hs||{fr:[],bot:[]};S.cfg.sets=S.cfg.sets||1;S.cfg.cap=S.cfg.cap||0;S.cfg.cap50=!!S.cfg.cap50;S.trk=S.trk||'bob';S.tro=S.tro||'any';S.trn=S.trn??S.cfg.bnames[0];if(!S.tr)S.t121=false;
+  S.trh=S.trh||[];S.ch=S.ch||[];S.cfg.play=S.cfg.play||'x01';S.cfg.rco=S.cfg.rco||'any';S.cfg.hs=S.cfg.hs||{fr:[],bot:[]};S.cfg.sets=S.cfg.sets||1;S.cfg.cap=S.cfg.cap||0;S.cfg.cap50=!!S.cfg.cap50;S.trk=S.trk||'bob';S.tro=S.tro||'any';S.trn=S.trn??S.cfg.bnames[0];if(!S.tr)S.t121=false;
   S.lang='en';if(S.caller==='pl')S.caller='en';
   draw();if(S.view==='tour')toNext();
 };

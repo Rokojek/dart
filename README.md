@@ -3,7 +3,7 @@
 Licznik punktów do darta (301, 501, 701), ligi z rewanżami, turnieje (grupy i puchar, sam puchar),
 zapisana historia i statystyki zawodników.
 Stukasz w tarczę tam, gdzie wbiła się lotka, albo wpisujesz sam wynik kolejki (przycisk „Wpisz”). Resztę liczy apka.
-Cricket ze znajomymi i z botem. Mecze na sety, limit lotek na leg z rzutem na bulla, osiągnięcia zawodników, skróty klawiatury na laptopie. Różne punkty na start dla wyrównania szans i obrazek z wynikiem do wysłania. Treningi z rekordami i postępem: Bob's 27, 121 i dookoła tarczy.
+Cricket i Around the Clock ze znajomymi i z botem. Mecze na sety, limit lotek na leg z rzutem na bulla, osiągnięcia zawodników, skróty klawiatury na laptopie. Różne punkty na start dla wyrównania szans i obrazek z wynikiem do wysłania. Treningi z rekordami i postępem: Bob's 27, 121 i dookoła tarczy.
 
 Apka: https://rokojek.github.io/dart/
 
